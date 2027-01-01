@@ -35,3 +35,7 @@ Saved all 20 frozen answers before editing. Added object and color checks, inter
 ## Stage 3 follow-up
 
 Corrected two development misses with short-query normalization and subject contrast. Preserved all 20 assessment answers and reported three false acceptances on eight reserved negatives.
+
+## Stage 4 — Repeated search
+
+Preserved the 24-query Stage 3 replay, added clip-local ordering and bounded text-vector reuse, and measured synchronized cold and warm runs. See STAGE4.md.

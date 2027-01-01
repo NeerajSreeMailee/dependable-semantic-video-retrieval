@@ -546,5 +546,126 @@
         "stronger object evidence elsewhere"
       ]
     }
+  },
+  {
+    "id": "Q21",
+    "crop_video": "V2",
+    "crop_time_s": 56.5,
+    "same_clip": true,
+    "view_cosine": 0.89629,
+    "method": "fusion",
+    "full": [
+      "V2",
+      34.0
+    ],
+    "regional": [
+      "V2",
+      40.5
+    ],
+    "regional_tile": 7,
+    "views_agree": true,
+    "candidate": [
+      "V2",
+      50.0
+    ],
+    "evidence": {
+      "noun": "suv",
+      "clip_peak": 0.26292508840560913,
+      "archive_peak": 0.26292508840560913,
+      "reasons": []
+    }
+  },
+  {
+    "id": "Q22",
+    "crop_video": "V2",
+    "crop_time_s": 15.0,
+    "same_clip": true,
+    "view_cosine": 0.94234,
+    "method": "ordered before",
+    "full": [
+      "V2",
+      19.5
+    ],
+    "regional": [
+      "V2",
+      22.0
+    ],
+    "regional_tile": 7,
+    "views_agree": true,
+    "candidate": [
+      "V2",
+      19.5
+    ],
+    "evidence": {
+      "noun": "crossing",
+      "clip_peak": 0.23507478833198547,
+      "archive_peak": 0.24410322308540344,
+      "reasons": [],
+      "reference": [
+        "V2",
+        35.5
+      ]
+    }
+  },
+  {
+    "id": "Q23",
+    "crop_video": "V4",
+    "crop_time_s": 21.0,
+    "same_clip": true,
+    "view_cosine": 0.94281,
+    "method": "ordered after",
+    "full": [
+      "V1",
+      3.0
+    ],
+    "regional": [
+      "V4",
+      52.0
+    ],
+    "regional_tile": 5,
+    "views_agree": false,
+    "candidate": [
+      "V4",
+      52.0
+    ],
+    "evidence": {
+      "noun": "again",
+      "clip_peak": 0.23343004286289215,
+      "archive_peak": 0.23343004286289215,
+      "reasons": [],
+      "reference": [
+        "V4",
+        34.5
+      ]
+    }
+  },
+  {
+    "id": "Q24",
+    "crop_video": "V3",
+    "crop_time_s": 51.0,
+    "same_clip": true,
+    "view_cosine": 0.94495,
+    "method": "ordered after",
+    "full": [
+      "V3",
+      50.0
+    ],
+    "regional": [
+      "V3",
+      40.0
+    ],
+    "regional_tile": 4,
+    "views_agree": true,
+    "candidate": [
+      "V3",
+      53.0
+    ],
+    "evidence": {
+      "reasons": [],
+      "reference": [
+        "V3",
+        42.5
+      ]
+    }
   }
 ]

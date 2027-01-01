@@ -1,4 +1,5 @@
 import argparse
+from functools import lru_cache
 from rejection import assess, bare_object
 import json
 import re
@@ -15,6 +16,13 @@ from PIL import Image, ImageDraw
 REV = "a6f597a30f7b82c51704746581f9a4e41421e878"
 MODEL = "ViT-B-32-quickgelu"
 DEVICE = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
+
+
+def synchronize():
+    if DEVICE == "cuda":
+        torch.cuda.synchronize()
+    elif DEVICE == "mps":
+        torch.mps.synchronize()
 
 
 def load():
@@ -59,6 +67,7 @@ def regions(im):
 
 @torch.inference_mode()
 def index(videos, out):
+    synchronize()
     start = perf_counter()
     model, transform = load()
     out.mkdir(parents=True, exist_ok=True)
@@ -90,8 +99,11 @@ def index(videos, out):
         flush()
     np.save(out / "features.npy", np.concatenate(batches).reshape(len(rows), 10, -1))
     (out / "metadata.json").write_text(json.dumps(dict(rows=rows, revision=REV)))
-    print(DEVICE, counts, "seconds", perf_counter()-start,
-          "bytes", sum(p.stat().st_size for p in out.iterdir()))
+    synchronize()
+    stats = dict(device=DEVICE, frames=counts, seconds=perf_counter()-start,
+                 bytes=sum(p.stat().st_size for p in out.iterdir()))
+    print(json.dumps(stats))
+    return stats
 
 
 def save_json(path, data):
@@ -224,8 +236,45 @@ def select_moment(text, rows, features, scores, rank, baseline=False):
     return result, "regional change"
 
 
+def ordered_parts(text):
+    """Parse a target and a reference without overriding departure clauses."""
+    if temporal_parts(text)[1]:
+        return None
+    phrase = text.strip().rstrip(".!?")
+    leading = re.fullmatch(r"(after|before) (.+?),\s*(.+)", phrase, re.I)
+    if leading:
+        relation, reference, target = leading.groups()
+    else:
+        trailing = re.fullmatch(r"(.+?),?\s+(after|before)\s+(.+)", phrase, re.I)
+        if not trailing:
+            return None
+        target, relation, reference = trailing.groups()
+    return target.rstrip(","), relation.lower(), reference
+
+
+def fuse(scores):
+    if scores.shape[1] == 2:
+        return scores[:, 0]
+    return .35*scores[:, 0] + .25*scores[:, 1] + .40*scores[:, 2:].max(1)
+
+
+def ordered_rank(rows, target, reference, relation):
+    """Maximize target evidence strictly on the requested side of a clip-local peak."""
+    result = np.full(len(rows), -np.inf)
+    groups = {}
+    for i, (clip, _) in enumerate(rows):
+        groups.setdefault(clip, []).append(i)
+    for ids in groups.values():
+        anchor = ids[reference[ids].argmax()]
+        for i in ids:
+            delta = rows[i][1] - rows[anchor][1]
+            if (delta > 0 if relation == "after" else delta < 0):
+                result[i] = target[i]
+    return result
+
+
 @torch.inference_mode()
-def search(index, queries, out, baseline=False):
+def search(index, queries, out, baseline=False, cache_size=512, passes=0, launched=None):
     meta = json.loads((index / "metadata.json").read_text())
     if meta["revision"] != REV:
         raise ValueError("Rebuild the index with the current weights")
@@ -235,48 +284,83 @@ def search(index, queries, out, baseline=False):
     model, _ = load()
     tokenize = open_clip.get_tokenizer(MODEL)
 
-    def rank(text):
+    @lru_cache(maxsize=cache_size)
+    def encode(text):
         vector = model.encode_text(tokenize([text]).to(DEVICE), normalize=True)
-        return features @ vector[0].cpu().numpy()
+        return vector[0].cpu().numpy()
 
-    rank("a photograph")
-    answers, audit, timings = [], [], []
-    out.parent.mkdir(parents=True, exist_ok=True)
-    sheet = Image.new("RGB", (480, 350 * max(1, len(questions))), "#172233")
-    draw = ImageDraw.Draw(sheet)
-    for i, q in enumerate(questions):
-        start = perf_counter()
-        scores = score_query(q["text"], rows, rank, baseline)
-        ranking, method = select_moment(q["text"], rows, features, scores, rank, baseline)
-        winner = int(ranking.argmax())
-        full, crop = scores[:, :2].argmax(axis=0)
-        region = int(scores[:, 2:].max(1).argmax()) if scores.shape[1] > 2 else None
-        evidence = ({"reasons": []} if baseline else
-                    assess(temporal_parts(q["text"])[0], rows, winner, rank, index / f"{winner}.jpg"))
-        rejected = bool(evidence["reasons"])
-        timings.append(1000 * (perf_counter() - start))
-        clip, ts = rows[winner]
-        if rejected:
-            answers.append(dict(id=q["id"], status="NOT_FOUND"))
-        else:
-            answers.append(dict(id=q["id"], status="FOUND", video_id=clip,
-                                time_s=ts, score=round(float(ranking[winner]), 6)))
-        audit.append(dict(id=q["id"], crop_video=rows[crop][0], crop_time_s=rows[crop][1],
-                          same_clip=clip == rows[crop][0],
-                          view_cosine=round(float(features[winner, 0] @ features[winner, 1]), 5)))
-        if region is not None:
-            audit[-1].update(method=method, full=rows[full], regional=rows[region],
-                             regional_tile=int(scores[region, 2:].argmax()),
-                             views_agree=bool(rows[full][0] == rows[crop][0] == rows[region][0]))
-        audit[-1].update(candidate=rows[winner], evidence=evidence)
-        with Image.open(index / f"{winner}.jpg") as im:
-            sheet.paste(im, ((480-im.width)//2, i*350+30+(320-im.height)//2))
-        draw.text((10, i*350+5), f"{q['id']}    {clip}    {ts:.3f} s" +
-                  ("   REJECTED CANDIDATE" if rejected else ""), font_size=18)
+    def rank(text):
+        return features @ encode(text)
+
+    def run_pass():
+        answers, audit, timings = [], [], []
+        out.parent.mkdir(parents=True, exist_ok=True)
+        sheet = Image.new("RGB", (480, 350 * max(1, len(questions))), "#172233")
+        draw = ImageDraw.Draw(sheet)
+        for i, q in enumerate(questions):
+            synchronize()
+            start = perf_counter()
+            parts = None if baseline else ordered_parts(q["text"])
+            text = parts[0] if parts else q["text"]
+            scores = score_query(text, rows, rank, baseline)
+            if parts:
+                _, relation, reference = parts
+                anchors = fuse(rank(reference))
+                ranking = ordered_rank(rows, fuse(scores), anchors, relation)
+                method = "ordered " + relation
+            else:
+                ranking, method = select_moment(text, rows, features, scores, rank, baseline)
+            winner = int(ranking.argmax())
+            full, crop = scores[:, :2].argmax(axis=0)
+            region = int(scores[:, 2:].max(1).argmax()) if scores.shape[1] > 2 else None
+            evidence = ({"reasons": []} if baseline else
+                        assess(temporal_parts(text)[0], rows, winner, rank, index / f"{winner}.jpg"))
+            rejected = bool(evidence["reasons"])
+            if not np.isfinite(ranking[winner]):
+                evidence["reasons"].append("no ordered pair")
+                rejected = True
+            clip, ts = rows[winner]
+            if parts:
+                ids = [j for j, row in enumerate(rows) if row[0] == clip]
+                evidence["reference"] = rows[ids[anchors[ids].argmax()]]
+            if rejected:
+                answers.append(dict(id=q["id"], status="NOT_FOUND"))
+            else:
+                answers.append(dict(id=q["id"], status="FOUND", video_id=clip,
+                                    time_s=ts, score=round(float(ranking[winner]), 6)))
+            audit.append(dict(id=q["id"], crop_video=rows[crop][0], crop_time_s=rows[crop][1],
+                              same_clip=clip == rows[crop][0],
+                              view_cosine=round(float(features[winner, 0] @ features[winner, 1]), 5)))
+            if region is not None:
+                audit[-1].update(method=method, full=rows[full], regional=rows[region],
+                                 regional_tile=int(scores[region, 2:].argmax()),
+                                 views_agree=bool(rows[full][0] == rows[crop][0] == rows[region][0]))
+            audit[-1].update(candidate=rows[winner], evidence=evidence)
+            with Image.open(index / f"{winner}.jpg") as im:
+                sheet.paste(im, ((480-im.width)//2, i*350+30+(320-im.height)//2))
+            draw.text((10, i*350+5), f"{q['id']}    {clip}    {ts:.3f} s" +
+                      ("   REJECTED CANDIDATE" if rejected else ""), font_size=18)
+            synchronize()
+            timings.append(1000 * (perf_counter() - start))
+        return answers, audit, sheet, timings
+
+    synchronize()
+    ready = perf_counter()
+    answers, audit, sheet, first = run_pass()
+    warm = []
+    for _ in range(passes):
+        repeated, diagnostic, _, timings = run_pass()
+        if repeated != answers or diagnostic != audit:
+            raise RuntimeError("Non-reproducible search pass")
+        warm.append(timings)
     save_json(out, answers)
     save_json(out.with_name("reliability.json"), audit)
     sheet.save(out.with_name("contact.jpg"), quality=94)
-    print(DEVICE, "warm ms", timings)
+    if passes:
+        return dict(device=DEVICE, startup_s=ready-launched, first_pass_ms=first,
+                    warm_ms=warm, median_ms=float(np.median(warm)),
+                    p95_ms=float(np.percentile(warm, 95)), cache=encode.cache_info()._asdict())
+    print(DEVICE, "query ms", first)
 
 
 if __name__ == "__main__":

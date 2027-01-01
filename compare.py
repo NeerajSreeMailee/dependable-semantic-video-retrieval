@@ -12,7 +12,7 @@ def compare(before, after, output):
     height = 350 * len(answers[0])
     result = Image.new("RGB", (970, height + 40), "#111827")
     draw = ImageDraw.Draw(result)
-    for x, folder, label in [(0, before, "Frozen Stage 2"), (490, after, "Stage 3 decisions")]:
+    for x, folder, label in [(0, before, "Frozen Stage 3"), (490, after, "Stage 4 decisions")]:
         with Image.open(folder / "contact.jpg") as sheet:
             if sheet.size != (480, height):
                 raise ValueError("Unexpected contact sheet size")

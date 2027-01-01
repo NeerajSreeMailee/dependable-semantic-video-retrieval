@@ -10,7 +10,7 @@ import cv2
 import numpy as np
 
 from rejection import assess, color_fraction, subject
-from main import count_pair, select_moment, samples, score_query, temporal_parts
+from main import ordered_parts, ordered_rank, count_pair, select_moment, samples, score_query, temporal_parts
 
 
 class RetrievalTests(unittest.TestCase):
@@ -83,6 +83,27 @@ class RetrievalTests(unittest.TestCase):
         self.assertEqual(color_fraction(image, "yellow"), 0)
         image[:5] = (0, 255, 255)
         self.assertEqual(color_fraction(image, "yellow"), .5)
+
+    def test_ordered_language(self):
+        self.assertEqual(ordered_parts("Before a train arrives, show the gate."),
+                         ("show the gate", "before", "a train arrives"))
+        self.assertEqual(ordered_parts("Show the gate after a train departs."),
+                         ("Show the gate", "after", "a train departs"))
+        self.assertIsNone(ordered_parts("Wait after trucks are gone."))
+
+    def test_clip_local_order(self):
+        rows = [("east", 0), ("east", 2), ("west", 0), ("west", 1)]
+        scores = np.array([.99, .45, .52, .95])
+        anchors = np.array([.65, .12, .1, .8])
+        after = ordered_rank(rows, scores, anchors, "after")
+        before = ordered_rank(rows, scores, anchors, "before")
+        self.assertEqual(np.flatnonzero(np.isfinite(after)).tolist(), [1])
+        self.assertEqual(np.flatnonzero(np.isfinite(before)).tolist(), [2])
+
+    def test_no_ordered_pair(self):
+        one = np.ones(1)
+        result = ordered_rank([("single", 0)], one, one, "before")
+        self.assertFalse(np.isfinite(result).any())
 
     def test_literal_text(self):
         for text in ["Find a chair!", "What is visible after sunset?", "A door."]:

@@ -43,3 +43,7 @@
 !/negative_holdout.json
 !/negative_results.json
 !/negative_evidence.json
+!/STAGE4.md
+!/benchmark.py
+!/measurements.json
+!/stage3_baseline.json
