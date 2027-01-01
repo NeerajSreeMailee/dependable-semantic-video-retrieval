@@ -2,7 +2,7 @@
 
 [Calibration, comparison and agent log](STAGE3.md) · [Frozen answers](stage2_baseline.json) · [Current answers](answers.json) · [Paired evidence](comparison.jpg) · [Decision audit](reliability.json)
 
-On 20 supplied questions, four candidates were rejected, 16 were retained and one interaction was retimed. An extra stress check exposed a false acceptance and a localization error. The comparison shows discarded candidates explicitly. Original videos stay local.
+On 20 supplied questions, four candidates were rejected, 16 were retained and one interaction was retimed. The two original stress failures were corrected. Five of eight additional negative prompts were rejected. The comparison shows discarded candidates explicitly. Original videos stay local.
 
 ## Run locally
 
@@ -25,6 +25,8 @@ AI2SEE_DATA=. python -m unittest -v
 ```
 
 The index samples the first presentation timestamp at or after each half-second boundary. This limits encoding cost but may skip brief events. Use unique MP4 stems and a fresh index directory. Search runs without the source videos. It writes contact.jpg and reliability.json beside the answers. FOUND includes the best accepted moment. NOT_FOUND omits the candidate fields. Run the extra probes with `python main.py search --index index --queries rejection_checks.json --out checks/answers.json`.
+
+Run the [reserved negatives](negative_holdout.json) with `python main.py search --index index --queries negative_holdout.json --out reserved/answers.json`. Compare against [saved decisions](negative_results.json).
 
 ## Replay the locked Stage 2 baseline
 

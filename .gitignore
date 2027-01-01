@@ -40,3 +40,6 @@
 !/rejection_checks.json
 !/rejection_results.json
 !/STAGE3.md
+!/negative_holdout.json
+!/negative_results.json
+!/negative_evidence.json

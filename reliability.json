@@ -46,9 +46,9 @@
       18.5
     ],
     "evidence": {
-      "noun": "white bus",
-      "clip_peak": 0.28051549196243286,
-      "archive_peak": 0.28051549196243286,
+      "noun": "bus",
+      "clip_peak": 0.2724654972553253,
+      "archive_peak": 0.2724654972553253,
       "reasons": []
     }
   },
@@ -425,9 +425,9 @@
       14.5
     ],
     "evidence": {
-      "noun": "school bus",
-      "clip_peak": 0.2682473659515381,
-      "archive_peak": 0.2682473659515381,
+      "noun": "bus",
+      "clip_peak": 0.2724654972553253,
+      "archive_peak": 0.2724654972553253,
       "color": "yellow",
       "fraction": 0.0,
       "reasons": [

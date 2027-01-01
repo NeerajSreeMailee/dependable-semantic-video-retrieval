@@ -31,3 +31,7 @@ Added small-count contrast and room context. Retained the initial 6/8 transfer r
 ## Stage 3 — Evidence rejection
 
 Saved all 20 frozen answers before editing. Added object and color checks, interaction reranking, decision diagnostics, new tests and separate calibration notes.
+
+## Stage 3 follow-up
+
+Corrected two development misses with short-query normalization and subject contrast. Preserved all 20 assessment answers and reported three false acceptances on eight reserved negatives.

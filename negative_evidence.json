@@ -1,0 +1,240 @@
+[
+  {
+    "id": "A",
+    "crop_video": "V2",
+    "crop_time_s": 15.0,
+    "same_clip": true,
+    "view_cosine": 0.90229,
+    "method": "fusion",
+    "full": [
+      "V2",
+      18.5
+    ],
+    "regional": [
+      "V2",
+      26.5
+    ],
+    "regional_tile": 0,
+    "views_agree": true,
+    "candidate": [
+      "V2",
+      18.0
+    ],
+    "evidence": {
+      "noun": "elephant",
+      "clip_peak": 0.23698434233665466,
+      "archive_peak": 0.23698434233665466,
+      "subject_gain": -0.008152976632118225,
+      "reasons": [
+        "weak subject and little gain over generic context"
+      ]
+    }
+  },
+  {
+    "id": "B",
+    "crop_video": "V1",
+    "crop_time_s": 8.5,
+    "same_clip": true,
+    "view_cosine": 0.84381,
+    "method": "fusion",
+    "full": [
+      "V1",
+      5.0
+    ],
+    "regional": [
+      "V1",
+      20.5
+    ],
+    "regional_tile": 0,
+    "views_agree": true,
+    "candidate": [
+      "V1",
+      28.0
+    ],
+    "evidence": {
+      "noun": "piano",
+      "clip_peak": 0.26567286252975464,
+      "archive_peak": 0.26567286252975464,
+      "reasons": []
+    }
+  },
+  {
+    "id": "C",
+    "crop_video": "V4",
+    "crop_time_s": 1.0,
+    "same_clip": false,
+    "view_cosine": 0.93979,
+    "method": "fusion",
+    "full": [
+      "V3",
+      2.0
+    ],
+    "regional": [
+      "V4",
+      0.0
+    ],
+    "regional_tile": 7,
+    "views_agree": false,
+    "candidate": [
+      "V3",
+      8.5
+    ],
+    "evidence": {
+      "noun": "refrigerator",
+      "clip_peak": 0.21078014373779297,
+      "archive_peak": 0.28346118330955505,
+      "reasons": [
+        "stronger object evidence elsewhere"
+      ]
+    }
+  },
+  {
+    "id": "D",
+    "crop_video": "V2",
+    "crop_time_s": 40.0,
+    "same_clip": true,
+    "view_cosine": 0.91191,
+    "method": "fusion",
+    "full": [
+      "V2",
+      2.0
+    ],
+    "regional": [
+      "V2",
+      45.5
+    ],
+    "regional_tile": 3,
+    "views_agree": true,
+    "candidate": [
+      "V2",
+      45.5
+    ],
+    "evidence": {
+      "noun": "tractor",
+      "clip_peak": 0.26518988609313965,
+      "archive_peak": 0.26518988609313965,
+      "color": "purple",
+      "fraction": 0.0,
+      "reasons": [
+        "insufficient bright color"
+      ]
+    }
+  },
+  {
+    "id": "E",
+    "crop_video": "V3",
+    "crop_time_s": 43.0,
+    "same_clip": true,
+    "view_cosine": 0.92428,
+    "method": "fusion",
+    "full": [
+      "V3",
+      50.5
+    ],
+    "regional": [
+      "V3",
+      45.0
+    ],
+    "regional_tile": 5,
+    "views_agree": true,
+    "candidate": [
+      "V3",
+      43.5
+    ],
+    "evidence": {
+      "noun": "bicycle",
+      "clip_peak": 0.24922025203704834,
+      "archive_peak": 0.2809233069419861,
+      "reasons": [
+        "stronger object evidence elsewhere"
+      ]
+    }
+  },
+  {
+    "id": "F",
+    "crop_video": "V4",
+    "crop_time_s": 1.5,
+    "same_clip": true,
+    "view_cosine": 0.9243,
+    "method": "fusion",
+    "full": [
+      "V4",
+      52.0
+    ],
+    "regional": [
+      "V4",
+      57.0
+    ],
+    "regional_tile": 7,
+    "views_agree": true,
+    "candidate": [
+      "V4",
+      1.5
+    ],
+    "evidence": {
+      "noun": "bus",
+      "clip_peak": 0.2364886850118637,
+      "archive_peak": 0.2724654972553253,
+      "reasons": [
+        "stronger object evidence elsewhere"
+      ]
+    }
+  },
+  {
+    "id": "G",
+    "crop_video": "V3",
+    "crop_time_s": 52.0,
+    "same_clip": true,
+    "view_cosine": 0.93382,
+    "method": "fusion",
+    "full": [
+      "V1",
+      59.5
+    ],
+    "regional": [
+      "V3",
+      43.0
+    ],
+    "regional_tile": 5,
+    "views_agree": false,
+    "candidate": [
+      "V3",
+      43.0
+    ],
+    "evidence": {
+      "noun": "zebra",
+      "clip_peak": 0.24691857397556305,
+      "archive_peak": 0.2594287395477295,
+      "reasons": []
+    }
+  },
+  {
+    "id": "H",
+    "crop_video": "V3",
+    "crop_time_s": 48.5,
+    "same_clip": true,
+    "view_cosine": 0.95085,
+    "method": "fusion",
+    "full": [
+      "V3",
+      9.5
+    ],
+    "regional": [
+      "V3",
+      11.5
+    ],
+    "regional_tile": 4,
+    "views_agree": true,
+    "candidate": [
+      "V3",
+      50.5
+    ],
+    "evidence": {
+      "noun": "sailboat",
+      "clip_peak": 0.20422501862049103,
+      "archive_peak": 0.23185783624649048,
+      "subject_gain": 0.025953292846679688,
+      "reasons": []
+    }
+  }
+]

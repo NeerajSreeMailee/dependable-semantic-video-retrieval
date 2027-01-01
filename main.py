@@ -1,5 +1,5 @@
 import argparse
-from rejection import assess
+from rejection import assess, bare_object
 import json
 import re
 from pathlib import Path
@@ -140,7 +140,7 @@ def score_query(text, rows, rank, baseline=False):
     if baseline:
         return rank(text)
     action, objects = temporal_parts(text)
-    raw = rank(action)
+    raw = rank((bare_object(action) if not objects else None) or action)
     if not objects:
         # Blend a short scene or pose cue with the complete description.
         pair = count_pair(text)

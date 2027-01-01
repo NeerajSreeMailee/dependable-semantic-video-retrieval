@@ -70,6 +70,14 @@ class RetrievalTests(unittest.TestCase):
         self.assertEqual(subject("Find a van inside a garage"), "van")
         self.assertEqual(subject("Show the steel water bottles on a desk"), "water bottles")
 
+    def test_weak_object_needs_specific_evidence(self):
+        rows = [("room", 0)]
+        for delta, reject in [(0.001, True), (.02, False)]:
+            def rank(text):
+                return np.full((1, 3), .22 if "thing" in text else .22 + delta)
+            evidence = assess("Find a hat on a desk", rows, 0, rank, None)
+            self.assertEqual(bool(evidence["reasons"]), reject)
+
     def test_bright_color(self):
         image = np.zeros((10, 10, 3), np.uint8)
         self.assertEqual(color_fraction(image, "yellow"), 0)

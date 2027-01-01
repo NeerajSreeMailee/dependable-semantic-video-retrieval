@@ -39,6 +39,18 @@ Q01–Q13 retained exactly the same clip, time and score as the frozen run. [Ear
 
 Agent visual judgments rely on sampled footage and original-frame inspection. They cannot prove absence between frames. A correct object elsewhere in the clip can mask a wrong timestamp. Unrelated colored pixels can satisfy the hue test, and lighting can hide a true color.
 
-## Additional stress check and agent log
+## Initial stress check and agent log
 
-The instruction was to preserve the frozen run and evaluate rejection separately. Checked the two unexpected development failures above and reran all 20. Also tested [six additional prompts](rejection_checks.json) with [saved results](rejection_results.json). The initial parser treated “gymnasium” as the subject of “bus inside the school gymnasium”. Added spatial boundaries and a regression test. After this adjustment two of three negatives were rejected. The absent giraffe still returned a hallway because evidence was weak everywhere. All three positives were accepted but only the cyclist and bus were correctly localized. The backpack query picked the gym. These failures illustrate why acceptance and correct localization need separate review.
+The instruction was to preserve the frozen run and evaluate rejection separately. Checked the two unexpected development failures above and reran all 20. Also tested [six additional prompts](rejection_checks.json) with [original results](https://github.com/NeerajSreeMailee/dependable-semantic-video-retrieval/blob/2eeb0a37858c78cc7669b76f3ecf8964175efc82/rejection_results.json). The initial parser treated “gymnasium” as the subject of “bus inside the school gymnasium”. Added spatial boundaries and a regression test. After this adjustment two of three negatives were rejected. The absent giraffe still returned a hallway because evidence was weak everywhere. All three positives were accepted but only the cyclist and bus were correctly localized. The backpack query picked the gym. These failures illustrate why acceptance and correct localization need separate review.
+
+## Follow-up · Object evidence versus scene context
+
+Both misses on the original six prompts were used for development. For short requests with an unmodified subject, strip the command prefix and terminal punctuation before ranking. This moved the backpack from the gym to the right bench in V1 at 28 s. For weak archive-wide object peaks (below 0.25), replace the noun with “thing” and rescore the same frame with the same view weights. Reject if the original phrase gains less than 0.005. This compares the contribution of the subject against a nearly identical scene description. The extra check only applies to simple requests the parser recognizes.
+
+The giraffe had a higher raw peak (0.249) than the backpack (0.243). A simple minimum alone would have lost the backpack. Their respective gains were 0.00035 and 0.01592. Both cutoffs were selected using these cases. The [six revised results](rejection_results.json) are development results. The parser now handles “moving” and avoids treating “bus” as plural. All 20 assessment answers stayed byte-identical.
+
+### Reserved negatives
+
+Eight [author-written negatives](negative_holdout.json) were set aside before choosing the rule and run afterward without retuning. The system rejected five, including the elephant, refrigerator, purple tractor, indoor bicycle and hallway bus. Three false acceptances remain. The piano and zebra exceeded the weak-evidence cutoff. The sailboat gained 0.026 over the generic prompt despite no visible boat. Reviewed the three selected frames and found only the waiting room or gym. See [decisions](negative_results.json) and [diagnostics](negative_evidence.json).
+
+These are additional questions on familiar footage, not independent human labels or new videos. A negative-only test cannot measure lost positives. The original 16 accepted assessment requests remained accepted. The new branch adds two text encodings when triggered.
