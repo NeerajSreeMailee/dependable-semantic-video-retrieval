@@ -26,7 +26,7 @@ def run(index, output):
         writer.writerow(["id", "previous", "revised", "method", "views_agree"])
         for a, b in zip(answers, audit, strict=True):
             writer.writerow([a["id"], prior.get(a["id"], ""),
-                             f"{a['video_id']}@{a['time_s']:g}", b["method"], b["views_agree"]])
+                             f"{a['video_id']}@{a['time_s']:g}" if a["status"] == "FOUND" else "NOT_FOUND", b["method"], b["views_agree"]])
 
 
 if __name__ == "__main__":

@@ -27,3 +27,7 @@ Added scene cues, alternative action wording and a standing-versus-seated transi
 ## Stage 2 external probe follow-up
 
 Added small-count contrast and room context. Retained the initial 6/8 transfer result separately from the tuned 8/8 replay.
+
+## Stage 3 — Evidence rejection
+
+Saved all 20 frozen answers before editing. Added object and color checks, interaction reranking, decision diagnostics, new tests and separate calibration notes.

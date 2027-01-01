@@ -9,6 +9,7 @@ import unittest
 import cv2
 import numpy as np
 
+from rejection import assess, color_fraction, subject
 from main import count_pair, select_moment, samples, score_query, temporal_parts
 
 
@@ -60,6 +61,20 @@ class RetrievalTests(unittest.TestCase):
         prompts.clear()
         score_query("A mushroom near a door.", [], rank)
         self.assertEqual(len(prompts), 1)
+
+    def test_missing_subject(self):
+        rows = [("one", 0), ("two", 0)]
+        rank = lambda _: np.array([[.23, .21], [.28, .25]])
+        self.assertTrue(assess("Find a dog on a sofa", rows, 0, rank, None)["reasons"])
+        self.assertFalse(assess("Find a dog on a sofa", rows, 1, rank, None)["reasons"])
+        self.assertEqual(subject("Find a van inside a garage"), "van")
+        self.assertEqual(subject("Show the steel water bottles on a desk"), "water bottles")
+
+    def test_bright_color(self):
+        image = np.zeros((10, 10, 3), np.uint8)
+        self.assertEqual(color_fraction(image, "yellow"), 0)
+        image[:5] = (0, 255, 255)
+        self.assertEqual(color_fraction(image, "yellow"), .5)
 
     def test_literal_text(self):
         for text in ["Find a chair!", "What is visible after sunset?", "A door."]:
@@ -120,6 +135,10 @@ class RetrievalTests(unittest.TestCase):
                                  [q["id"] for q in json.loads(queries.read_text())])
                 rows = json.loads((idx/"metadata.json").read_text())["rows"]
                 for a in answers:
+                    if a["status"] == "NOT_FOUND":
+                        self.assertEqual(set(a), {"id", "status"})
+                        continue
+                    self.assertEqual(a["status"], "FOUND")
                     self.assertEqual(set(a), {"id","video_id","time_s","score","status"})
                     self.assertIn([a["video_id"], a["time_s"]], rows)
                     self.assertTrue(np.isfinite(a["score"]))

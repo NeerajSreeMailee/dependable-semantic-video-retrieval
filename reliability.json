@@ -15,7 +15,14 @@
       34.5
     ],
     "regional_tile": 1,
-    "views_agree": false
+    "views_agree": false,
+    "candidate": [
+      "V1",
+      28.0
+    ],
+    "evidence": {
+      "reasons": []
+    }
   },
   {
     "id": "Q02",
@@ -33,7 +40,17 @@
       16.5
     ],
     "regional_tile": 4,
-    "views_agree": true
+    "views_agree": true,
+    "candidate": [
+      "V2",
+      18.5
+    ],
+    "evidence": {
+      "noun": "white bus",
+      "clip_peak": 0.28051549196243286,
+      "archive_peak": 0.28051549196243286,
+      "reasons": []
+    }
   },
   {
     "id": "Q03",
@@ -51,7 +68,17 @@
       35.5
     ],
     "regional_tile": 7,
-    "views_agree": true
+    "views_agree": true,
+    "candidate": [
+      "V2",
+      35.5
+    ],
+    "evidence": {
+      "noun": "bicycle",
+      "clip_peak": 0.2809233069419861,
+      "archive_peak": 0.2809233069419861,
+      "reasons": []
+    }
   },
   {
     "id": "Q04",
@@ -69,7 +96,14 @@
       20.0
     ],
     "regional_tile": 1,
-    "views_agree": false
+    "views_agree": false,
+    "candidate": [
+      "V1",
+      23.0
+    ],
+    "evidence": {
+      "reasons": []
+    }
   },
   {
     "id": "Q05",
@@ -87,7 +121,17 @@
       52.0
     ],
     "regional_tile": 5,
-    "views_agree": true
+    "views_agree": true,
+    "candidate": [
+      "V2",
+      54.5
+    ],
+    "evidence": {
+      "noun": "pedestrian",
+      "clip_peak": 0.2592564821243286,
+      "archive_peak": 0.2592564821243286,
+      "reasons": []
+    }
   },
   {
     "id": "Q06",
@@ -105,7 +149,17 @@
       6.0
     ],
     "regional_tile": 5,
-    "views_agree": false
+    "views_agree": false,
+    "candidate": [
+      "V1",
+      27.5
+    ],
+    "evidence": {
+      "noun": "backpack",
+      "clip_peak": 0.24255457520484924,
+      "archive_peak": 0.24255457520484924,
+      "reasons": []
+    }
   },
   {
     "id": "Q07",
@@ -123,7 +177,17 @@
       24.5
     ],
     "regional_tile": 7,
-    "views_agree": true
+    "views_agree": true,
+    "candidate": [
+      "V2",
+      24.5
+    ],
+    "evidence": {
+      "noun": "hydrant",
+      "clip_peak": 0.2522817850112915,
+      "archive_peak": 0.2522817850112915,
+      "reasons": []
+    }
   },
   {
     "id": "Q08",
@@ -141,7 +205,17 @@
       34.0
     ],
     "regional_tile": 4,
-    "views_agree": false
+    "views_agree": false,
+    "candidate": [
+      "V3",
+      5.5
+    ],
+    "evidence": {
+      "noun": "drink dispensers",
+      "clip_peak": 0.20568396151065826,
+      "archive_peak": 0.23677000403404236,
+      "reasons": []
+    }
   },
   {
     "id": "Q09",
@@ -159,7 +233,17 @@
       13.5
     ],
     "regional_tile": 6,
-    "views_agree": true
+    "views_agree": true,
+    "candidate": [
+      "V4",
+      1.0
+    ],
+    "evidence": {
+      "noun": "snack packets",
+      "clip_peak": 0.25287505984306335,
+      "archive_peak": 0.25287505984306335,
+      "reasons": []
+    }
   },
   {
     "id": "Q10",
@@ -177,7 +261,14 @@
       6.0
     ],
     "regional_tile": 5,
-    "views_agree": true
+    "views_agree": true,
+    "candidate": [
+      "V3",
+      5.5
+    ],
+    "evidence": {
+      "reasons": []
+    }
   },
   {
     "id": "Q11",
@@ -195,7 +286,14 @@
       35.0
     ],
     "regional_tile": 5,
-    "views_agree": false
+    "views_agree": false,
+    "candidate": [
+      "V4",
+      35.0
+    ],
+    "evidence": {
+      "reasons": []
+    }
   },
   {
     "id": "Q12",
@@ -213,7 +311,14 @@
       52.5
     ],
     "regional_tile": 4,
-    "views_agree": true
+    "views_agree": true,
+    "candidate": [
+      "V3",
+      45.5
+    ],
+    "evidence": {
+      "reasons": []
+    }
   },
   {
     "id": "Q13",
@@ -231,6 +336,215 @@
       51.0
     ],
     "regional_tile": 6,
-    "views_agree": true
+    "views_agree": true,
+    "candidate": [
+      "V4",
+      10.0
+    ],
+    "evidence": {
+      "reasons": []
+    }
+  },
+  {
+    "id": "Q14",
+    "crop_video": "V3",
+    "crop_time_s": 43.0,
+    "same_clip": true,
+    "view_cosine": 0.94057,
+    "method": "fusion",
+    "full": [
+      "V3",
+      50.5
+    ],
+    "regional": [
+      "V3",
+      46.5
+    ],
+    "regional_tile": 0,
+    "views_agree": true,
+    "candidate": [
+      "V3",
+      46.5
+    ],
+    "evidence": {
+      "noun": "cyclist",
+      "clip_peak": 0.23818707466125488,
+      "archive_peak": 0.2686571478843689,
+      "reasons": [
+        "stronger object evidence elsewhere"
+      ]
+    }
+  },
+  {
+    "id": "Q15",
+    "crop_video": "V1",
+    "crop_time_s": 8.5,
+    "same_clip": true,
+    "view_cosine": 0.84381,
+    "method": "fusion",
+    "full": [
+      "V1",
+      23.0
+    ],
+    "regional": [
+      "V1",
+      39.5
+    ],
+    "regional_tile": 0,
+    "views_agree": true,
+    "candidate": [
+      "V1",
+      28.0
+    ],
+    "evidence": {
+      "noun": "sign",
+      "clip_peak": 0.22652024030685425,
+      "archive_peak": 0.24214844405651093,
+      "reasons": []
+    }
+  },
+  {
+    "id": "Q16",
+    "crop_video": "V2",
+    "crop_time_s": 57.0,
+    "same_clip": true,
+    "view_cosine": 0.91366,
+    "method": "fusion",
+    "full": [
+      "V2",
+      14.5
+    ],
+    "regional": [
+      "V2",
+      50.5
+    ],
+    "regional_tile": 2,
+    "views_agree": true,
+    "candidate": [
+      "V2",
+      14.5
+    ],
+    "evidence": {
+      "noun": "school bus",
+      "clip_peak": 0.2682473659515381,
+      "archive_peak": 0.2682473659515381,
+      "color": "yellow",
+      "fraction": 0.0,
+      "reasons": [
+        "insufficient bright color"
+      ]
+    }
+  },
+  {
+    "id": "Q17",
+    "crop_video": "V1",
+    "crop_time_s": 8.5,
+    "same_clip": true,
+    "view_cosine": 0.82521,
+    "method": "fusion",
+    "full": [
+      "V1",
+      23.0
+    ],
+    "regional": [
+      "V1",
+      37.0
+    ],
+    "regional_tile": 6,
+    "views_agree": true,
+    "candidate": [
+      "V1",
+      37.0
+    ],
+    "evidence": {
+      "noun": "handbag",
+      "clip_peak": 0.23736080527305603,
+      "archive_peak": 0.23736080527305603,
+      "reasons": []
+    }
+  },
+  {
+    "id": "Q18",
+    "crop_video": "V4",
+    "crop_time_s": 59.0,
+    "same_clip": true,
+    "view_cosine": 0.92129,
+    "method": "fusion",
+    "full": [
+      "V4",
+      52.5
+    ],
+    "regional": [
+      "V4",
+      53.0
+    ],
+    "regional_tile": 3,
+    "views_agree": true,
+    "candidate": [
+      "V4",
+      53.0
+    ],
+    "evidence": {
+      "color": "yellow",
+      "fraction": 0.0,
+      "reasons": [
+        "insufficient bright color"
+      ]
+    }
+  },
+  {
+    "id": "Q19",
+    "crop_video": "V4",
+    "crop_time_s": 12.0,
+    "same_clip": true,
+    "view_cosine": 0.93605,
+    "method": "two-region interaction",
+    "full": [
+      "V1",
+      3.0
+    ],
+    "regional": [
+      "V4",
+      40.5
+    ],
+    "regional_tile": 5,
+    "views_agree": false,
+    "candidate": [
+      "V4",
+      51.5
+    ],
+    "evidence": {
+      "reasons": []
+    }
+  },
+  {
+    "id": "Q20",
+    "crop_video": "V1",
+    "crop_time_s": 8.5,
+    "same_clip": true,
+    "view_cosine": 0.84381,
+    "method": "fusion",
+    "full": [
+      "V1",
+      28.0
+    ],
+    "regional": [
+      "V1",
+      16.5
+    ],
+    "regional_tile": 1,
+    "views_agree": true,
+    "candidate": [
+      "V1",
+      28.0
+    ],
+    "evidence": {
+      "noun": "bicycle",
+      "clip_peak": 0.24099695682525635,
+      "archive_peak": 0.2809233069419861,
+      "reasons": [
+        "stronger object evidence elsewhere"
+      ]
+    }
   }
 ]

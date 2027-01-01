@@ -35,3 +35,8 @@
 !/check_wording.py
 !/wording.csv
 !/tuned_external.csv
+!/stage2_baseline.json
+!/rejection.py
+!/rejection_checks.json
+!/rejection_results.json
+!/STAGE3.md

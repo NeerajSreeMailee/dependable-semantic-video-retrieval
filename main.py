@@ -1,4 +1,5 @@
 import argparse
+from rejection import assess
 import json
 import re
 from pathlib import Path
@@ -209,6 +210,10 @@ def select_moment(text, rows, features, scores, rank, baseline=False):
     if re.search(r"\b(?:bent|bend(?:s|ing)?|stoop(?:s|ing)?) over\b", text, re.I):
         result[ids] = scores[ids, tile]
         return result, "localized bend"
+    if reach and re.search(r"\b(?:exchange|handoff|handing|passing)\b", text, re.I):
+        # A handoff can span adjacent tiles. Preserve the full query for both.
+        result[ids] = np.sort(local[ids], axis=1)[:, -2:].mean(1)
+        return result, "two-region interaction"
     if reach:
         pose = rank("a person leaning over and reaching for an object")
         result[ids] = pose[ids, tile]
@@ -246,10 +251,16 @@ def search(index, queries, out, baseline=False):
         winner = int(ranking.argmax())
         full, crop = scores[:, :2].argmax(axis=0)
         region = int(scores[:, 2:].max(1).argmax()) if scores.shape[1] > 2 else None
+        evidence = ({"reasons": []} if baseline else
+                    assess(temporal_parts(q["text"])[0], rows, winner, rank, index / f"{winner}.jpg"))
+        rejected = bool(evidence["reasons"])
         timings.append(1000 * (perf_counter() - start))
         clip, ts = rows[winner]
-        answers.append(dict(id=q["id"], status="FOUND", video_id=clip,
-                            time_s=ts, score=round(float(ranking[winner]), 6)))
+        if rejected:
+            answers.append(dict(id=q["id"], status="NOT_FOUND"))
+        else:
+            answers.append(dict(id=q["id"], status="FOUND", video_id=clip,
+                                time_s=ts, score=round(float(ranking[winner]), 6)))
         audit.append(dict(id=q["id"], crop_video=rows[crop][0], crop_time_s=rows[crop][1],
                           same_clip=clip == rows[crop][0],
                           view_cosine=round(float(features[winner, 0] @ features[winner, 1]), 5)))
@@ -257,9 +268,11 @@ def search(index, queries, out, baseline=False):
             audit[-1].update(method=method, full=rows[full], regional=rows[region],
                              regional_tile=int(scores[region, 2:].argmax()),
                              views_agree=bool(rows[full][0] == rows[crop][0] == rows[region][0]))
+        audit[-1].update(candidate=rows[winner], evidence=evidence)
         with Image.open(index / f"{winner}.jpg") as im:
             sheet.paste(im, ((480-im.width)//2, i*350+30+(320-im.height)//2))
-        draw.text((10, i*350+5), f"{q['id']}    {clip}    {ts:.3f} s", font_size=18)
+        draw.text((10, i*350+5), f"{q['id']}    {clip}    {ts:.3f} s" +
+                  ("   REJECTED CANDIDATE" if rejected else ""), font_size=18)
     save_json(out, answers)
     save_json(out.with_name("reliability.json"), audit)
     sheet.save(out.with_name("contact.jpg"), quality=94)
