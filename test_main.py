@@ -27,6 +27,24 @@ class RetrievalTests(unittest.TestCase):
         ranked, _ = select_moment("someone reaching for a cup", rows, None, scores, lambda _: pose)
         self.assertEqual(ranked.argmax(), 1)
 
+    def test_out_of_sight(self):
+        self.assertEqual(temporal_parts("Walk with both carts and taxis already out of sight."),
+                         ("Walk", ["carts", "taxis"]))
+
+    def test_transition_excludes_unrelated_clip(self):
+        rows = [("a", 0), ("a", .5), ("a", 1), ("a", 1.5), ("b", 0)]
+        scores = np.zeros((5, 4))
+        scores[0, 2] = .8
+        upright = np.zeros_like(scores)
+        upright[:, 3] = [0, .1, .7, .2, 1]
+        def rank(text):
+            return upright if "standing" in text else -upright
+        for text in ["A guest rises from a seat", "Someone stands up"]:
+            values, method = select_moment(text, rows, None, scores, rank)
+            self.assertEqual(method, "posture transition")
+            self.assertEqual(values.argmax(), 2)
+            self.assertTrue(np.isneginf(values[-1]))
+
     def test_literal_text(self):
         for text in ["Find a chair!", "What is visible after sunset?", "A door."]:
             self.assertEqual(temporal_parts(text), (text, []))

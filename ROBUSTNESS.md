@@ -1,4 +1,6 @@
-# Stage 2 robustness audit
+# Stage 2 robustness audit before the wording revision
+
+Replay this historical study at [commit 4112eea](https://github.com/NeerajSreeMailee/dependable-semantic-video-retrieval/tree/4112eeaf67620c77d29f5ee1b49830855d567c52). See [the follow-up](WORDING.md) for current results.
 
 The strongest improvement on the supplied wording was action timing. That advantage disappeared on new wording. Keep the 13 original examples separate from the stress tests.
 

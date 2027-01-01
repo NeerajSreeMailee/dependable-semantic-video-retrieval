@@ -1,0 +1,40 @@
+id,previous,revised,method,views_agree
+Q01a,V3@10,V1@28,fusion,False
+Q01b,V3@10,V1@28,fusion,False
+Q02a,V2@20,V2@20,fusion,True
+Q02b,V2@19.5,V2@19.5,fusion,True
+Q03a,V2@35.5,V2@35.5,fusion,True
+Q03b,V2@35.5,V2@35.5,fusion,True
+Q04a,V1@28,V1@28,fusion,False
+Q04b,V1@23,V1@23,fusion,True
+Q05a,V2@48.5,V2@48.5,full,True
+Q05b,V2@19.5,V2@48.5,full,True
+Q06a,V1@27.5,V1@27.5,fusion,False
+Q06b,V1@27.5,V1@27.5,fusion,True
+Q07a,V2@24,V2@24,fusion,True
+Q07b,V2@47.5,V2@47.5,fusion,True
+Q08a,V3@13.5,V3@13.5,fusion,True
+Q08b,V3@11.5,V3@11.5,fusion,True
+Q09a,V4@11,V4@11,fusion,True
+Q09b,V4@15.5,V4@15.5,fusion,True
+Q10a,V3@10,V3@10,fusion,True
+Q10b,V3@0,V3@10,fusion,True
+Q11a,V1@4,V4@35,localized bend,False
+Q11b,V1@59.5,V4@34.5,localized bend,False
+Q12a,V3@45.5,V3@45.5,reach pose,True
+Q12b,V3@57,V3@45.5,reach pose,True
+Q13a,V4@2,V4@10,posture transition,False
+Q13b,V4@40.5,V4@10,posture transition,True
+H01,,V1@28,fusion,True
+H02,,V2@20.5,fusion,True
+H03,,V2@35.5,fusion,True
+H04,,V1@7,fusion,True
+H05,,V2@54.5,full,True
+H06,,V1@59.5,fusion,True
+H07,,V2@24,fusion,True
+H08,,V3@5.5,fusion,False
+H09,,V4@57,fusion,True
+H10,,V3@10,fusion,True
+H11,,V4@35.5,localized bend,False
+H12,,V3@45.5,reach pose,False
+H13,,V4@10,posture transition,False

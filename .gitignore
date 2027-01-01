@@ -30,3 +30,7 @@
 !/external_probes.json
 !/paraphrases.txt
 !/judgments.csv
+!/fresh.txt
+!/WORDING.md
+!/check_wording.py
+!/wording.csv

@@ -6,7 +6,7 @@ The frozen search missed the backpack on a bench and selected the locker hallway
 
 ## Robustness beyond the supplied wording
 
-[Paired study and reproduction steps](ROBUSTNESS.md) document 17/26 supported paraphrases and 6/8 supported external probes. The original action-timing gains did not carry over to the new wording.
+[Wording evaluation](WORDING.md) covers the improvement from 17/26 to 26/26 development paraphrases, 13 additional phrasings on the same footage, and the unchanged 6/8 on separate public videos. These are visual checks by the coding agent.
 
 ## Run locally
 

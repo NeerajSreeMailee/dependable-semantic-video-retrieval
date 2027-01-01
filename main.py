@@ -102,6 +102,9 @@ def temporal_parts(text):
     gone = r"(?:(?:are|is) (?:gone|no longer visible)|(?:have |has )?(?:left|passed|disappeared)(?: the scene| the frame| by)?)"
     original = text
     text = " ".join(text.split()).rstrip(".!?")
+    departed = re.fullmatch(r"(.+?) with (?:both )?(.+?) (?:already )?out of sight", text, re.I)
+    if departed:
+        return departed[1].rstrip(","), re.split(r" and ", departed[2], flags=re.I)
     absent = (r"(?:when|once|after) neither (.+? nor .+?) "
               r"(?:remains?(?: in view| in the scene)?|(?:is|are) (?:visible|present))")
     leading = re.fullmatch(absent + r",? (.+)", text, re.I)
@@ -126,7 +129,20 @@ def score_query(text, rows, rank, baseline=False):
     action, objects = temporal_parts(text)
     raw = rank(action)
     if not objects:
-        return raw
+        # Blend a short scene or pose cue with the complete description.
+        cue = None
+        if re.search(r"\bwaiting (?:hall|room|area)\b|\bseating area\b.*\bwaiting\b", text, re.I):
+            cue = "a waiting room with seats"
+        elif re.search(r"\b(?:bent|bend(?:s|ing)?|stoop(?:s|ing)?) over\b", text, re.I):
+            target = re.split(r"\bover\b", text, flags=re.I)[-1].strip(" .!?")
+            target = re.sub(r"\bground\b", "floor", target, flags=re.I)
+            target = re.sub(r"\ba floor (\w+)", r"a \1 on the floor", target, flags=re.I)
+            cue = "a person bending over " + target
+        elif re.search(r"\b(?:stand(?:ing|s)|stationary)\b", text, re.I) and re.search(r"\bleft of\b|\bright of\b|farther (?:left|right)", text, re.I):
+            color = re.search(r"\b(red|blue|green|white|black|yellow|orange|purple|pink)\b", text, re.I)
+            if color:
+                cue = f"a person in {color[1].lower()} standing still"
+        return raw if cue is None else .45*raw + .55*rank(cue)
     scores = raw.copy()
     groups = {}
     for i, (clip, _) in enumerate(rows):
@@ -152,14 +168,27 @@ def select_moment(text, rows, features, scores, rank, baseline=False):
     local = scores[:, 2:]
     frame, tile = np.unravel_index(local.argmax(), local.shape)
     tile += 2
-    reach = re.search(r"\breach(?:es|ing)?\b", text, re.I)
+    reach = re.search(r"\b(?:reach(?:es|ing)?|(?:extend|stretch)(?:s|ing|es)? (?:an? |their )?(?:arm|hand))\b", text, re.I)
     action = re.search(r"\b(?:bend(?:s|ing)?|lean(?:s|ing)?|(?:get(?:s|ting)?|stand(?:s|ing)?) up|ris(?:e|es|ing))\b", text, re.I)
-    if not (reach or action):
+    bend = re.search(r"\b(?:bent|stoop(?:s|ing)?) over\b", text, re.I)
+    rise = re.search(r"\b(?:(?:get(?:s|ting)?|stand(?:s|ing)?) up|ris(?:e|es|ing)|leav(?:ing|es) (?:a )?seated position)\b", text, re.I)
+    if not (reach or action or bend or rise):
         return .35*scores[:, 0] + .25*scores[:, 1] + .40*local.max(1), "fusion"
 
     # First locate the strongest interaction region in the whole collection.
     ids = np.array([i for i, row in enumerate(rows) if row[0] == rows[frame][0]])
     result = np.full(len(rows), -np.inf)
+    if rise and len(ids) >= 3:
+        # Compare posture margins over one second within the selected clip.
+        context = " behind a table" if re.search(r"\btable\b", text, re.I) else ""
+        standing = rank("a person standing up" + context)
+        seated = rank("a person sitting" + (" at a table" if context else " on a chair"))
+        margin = (standing - seated)[ids, 2:]
+        result[ids[2:]] = (margin[2:] - margin[:-2]).max(1)
+        return result, "posture transition"
+    if re.search(r"\b(?:bent|bend(?:s|ing)?|stoop(?:s|ing)?) over\b", text, re.I):
+        result[ids] = scores[ids, tile]
+        return result, "localized bend"
     if reach:
         pose = rank("a person leaning over and reaching for an object")
         result[ids] = pose[ids, tile]

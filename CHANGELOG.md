@@ -19,3 +19,7 @@ Replayed locked Stage 1 on four clips before editing. Added eight local views, i
 ## Stage 2 robustness audit
 
 Added a four-way ranking comparison, new wording, external clips, view agreement and storage tests. Replayed all 47 rankings twice. The submitted Stage 1 code and published Stage 2 predictions remain in history.
+
+## Stage 2 wording revision
+
+Added scene cues, alternative action wording and a standing-versus-seated transition test. Rechecked 26 development variants, 13 reserved variants and eight external prompts. See WORDING.md.
