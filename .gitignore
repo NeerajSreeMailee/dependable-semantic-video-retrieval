@@ -1,0 +1,11 @@
+*
+!/.gitignore
+!/main.py
+!/requirements.txt
+!/CREDIT.txt
+!/README.md
+!/CHANGELOG.md
+!/answers.json
+!/contact.jpg
+!/reliability.json
+!/test_main.py

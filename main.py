@@ -1,0 +1,153 @@
+import argparse
+import json
+import re
+from pathlib import Path
+from time import perf_counter
+
+import cv2
+import numpy as np
+import open_clip
+import torch
+from huggingface_hub import hf_hub_download
+from PIL import Image, ImageDraw
+
+REV = "a6f597a30f7b82c51704746581f9a4e41421e878"
+MODEL = "ViT-B-32-quickgelu"
+DEVICE = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
+
+
+def load():
+    weights = hf_hub_download("timm/vit_base_patch32_clip_224.openai",
+                              "open_clip_model.safetensors", revision=REV)
+    model, _, transform = open_clip.create_model_and_transforms(
+        MODEL, pretrained=weights, device=DEVICE)
+    return model.eval(), transform
+
+
+def samples(path):
+    cap = cv2.VideoCapture(str(path))
+    previous = -1
+    target = 0
+    try:
+        while cap.grab():
+            ts = cap.get(cv2.CAP_PROP_POS_MSEC) / 1000
+            if not np.isfinite(ts) or ts <= previous:
+                raise ValueError(f"Invalid presentation timestamps in {path}")
+            previous = ts
+            if ts + 1e-7 < target:
+                continue
+            ok, frame = cap.retrieve()
+            if not ok:
+                raise ValueError(f"Cannot decode {path} at {ts}")
+            yield ts, Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+            target = (int((ts + 1e-7) * 2) + 1) / 2
+        if previous < 0:
+            raise ValueError(f"No frames in {path}")
+    finally:
+        cap.release()
+
+
+@torch.inference_mode()
+def index(videos, out):
+    start = perf_counter()
+    model, transform = load()
+    out.mkdir(parents=True, exist_ok=True)
+    rows, batches, pending, counts = [], [], [], {}
+
+    def flush():
+        x = torch.stack(pending).to(DEVICE)
+        batches.append(model.encode_image(x, normalize=True).cpu().numpy())
+        pending.clear()
+
+    for path in sorted(videos.iterdir()):
+        if path.suffix.lower() != ".mp4":
+            continue
+        counts[path.stem] = 0
+        for ts, im in samples(path):
+            counts[path.stem] += 1
+            im.thumbnail((480, 320))
+            im.save(out / f"{len(rows)}.jpg", quality=90)
+            rows.append((path.stem, ts))
+            pending.extend([transform(im.resize((224, 224), Image.Resampling.BICUBIC)),
+                            transform(im)])
+            if len(pending) >= 32:
+                flush()
+    if not rows:
+        raise ValueError("No MP4 frames found")
+    if pending:
+        flush()
+    np.save(out / "features.npy", np.concatenate(batches).reshape(len(rows), 2, -1))
+    (out / "metadata.json").write_text(json.dumps(dict(rows=rows, revision=REV)))
+    print(DEVICE, counts, "seconds", perf_counter()-start,
+          "bytes", sum(p.stat().st_size for p in out.iterdir()))
+
+
+def save_json(path, data):
+    path.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
+
+
+@torch.inference_mode()
+def search(index, queries, out):
+    meta = json.loads((index / "metadata.json").read_text())
+    if meta["revision"] != REV:
+        raise ValueError("Rebuild the index with the current weights")
+    rows = meta["rows"]
+    features = np.load(index / "features.npy")
+    questions = json.loads(queries.read_text())
+    model, _ = load()
+    tokenize = open_clip.get_tokenizer(MODEL)
+
+    def rank(text):
+        vector = model.encode_text(tokenize([text]).to(DEVICE), normalize=True)
+        return features @ vector[0].cpu().numpy()
+
+    rank("a photograph")
+    answers, audit, timings = [], [], []
+    out.parent.mkdir(parents=True, exist_ok=True)
+    sheet = Image.new("RGB", (480, 350 * max(1, len(questions))), "#172233")
+    draw = ImageDraw.Draw(sheet)
+    for i, q in enumerate(questions):
+        start = perf_counter()
+        parts = re.fullmatch(r"(.+?)\s+after\s+(.+?)\s+(?:are|is) gone[.!?]?", q["text"], re.I)
+        if parts:
+            scores = rank(parts[1])
+            for obj in re.split(r"\s+and\s+", parts[2], flags=re.I):
+                evidence = rank(obj)
+                for video in dict.fromkeys(row[0] for row in rows):
+                    ids = np.array([j for j, row in enumerate(rows) if row[0] == video])
+                    for view in range(2):
+                        values = evidence[ids, view]
+                        peak = int(values.argmax())
+                        scores[ids[:peak+1], view] = -np.inf
+                        scores[ids, view] += values[peak] - 0.5 * values
+            if not np.isfinite(scores).any(axis=0).all():
+                scores = rank(parts[1])
+        else:
+            scores = rank(q["text"])
+        winner, crop = scores.argmax(axis=0)
+        timings.append(1000 * (perf_counter() - start))
+        clip, ts = rows[winner]
+        answers.append(dict(id=q["id"], status="FOUND", video_id=clip,
+                            time_s=ts, score=round(float(scores[winner, 0]), 6)))
+        audit.append(dict(id=q["id"], crop_video=rows[crop][0], crop_time_s=rows[crop][1],
+                          same_clip=clip == rows[crop][0],
+                          view_cosine=round(float(features[winner, 0] @ features[winner, 1]), 5)))
+        with Image.open(index / f"{winner}.jpg") as im:
+            sheet.paste(im, ((480-im.width)//2, i*350+30+(320-im.height)//2))
+        draw.text((10, i*350+5), f"{q['id']}    {clip}    {ts:.3f} s", font_size=18)
+    save_json(out, answers)
+    save_json(out.with_name("reliability.json"), audit)
+    sheet.save(out.with_name("contact.jpg"), quality=94)
+    print(DEVICE, "warm ms", timings)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    commands = parser.add_subparsers(required=True)
+    for func, names in [(index, ["videos", "out"]), (search, ["index", "queries", "out"])]:
+        command = commands.add_parser(func.__name__)
+        command.set_defaults(func=func)
+        for name in names:
+            command.add_argument("--" + name, type=Path, required=True)
+    args = vars(parser.parse_args())
+    args.pop("func")(**args)

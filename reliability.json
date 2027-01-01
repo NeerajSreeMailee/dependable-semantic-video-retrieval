@@ -1,0 +1,37 @@
+[
+  {
+    "id": "Q01",
+    "crop_video": "V1",
+    "crop_time_s": 46.5,
+    "same_clip": true,
+    "view_cosine": 0.85488
+  },
+  {
+    "id": "Q02",
+    "crop_video": "V2",
+    "crop_time_s": 20.5,
+    "same_clip": true,
+    "view_cosine": 0.94234
+  },
+  {
+    "id": "Q03",
+    "crop_video": "V2",
+    "crop_time_s": 35.5,
+    "same_clip": true,
+    "view_cosine": 0.88207
+  },
+  {
+    "id": "Q04",
+    "crop_video": "V1",
+    "crop_time_s": 8.5,
+    "same_clip": true,
+    "view_cosine": 0.85907
+  },
+  {
+    "id": "Q05",
+    "crop_video": "V2",
+    "crop_time_s": 49.0,
+    "same_clip": true,
+    "view_cosine": 0.89878
+  }
+]
