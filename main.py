@@ -91,6 +91,13 @@ def temporal_parts(text):
     gone = r"(?:(?:are|is) (?:gone|no longer visible)|(?:have |has )?(?:left|passed|disappeared)(?: the scene| the frame| by)?)"
     original = text
     text = " ".join(text.split()).rstrip(".!?")
+    absent = (r"(?:when|once|after) neither (.+? nor .+?) "
+              r"(?:remains?(?: in view| in the scene)?|(?:is|are) (?:visible|present))")
+    leading = re.fullmatch(absent + r",? (.+)", text, re.I)
+    trailing = re.fullmatch(r"(.+?) " + absent, text, re.I)
+    if leading or trailing:
+        objects, action = leading.groups() if leading else trailing.groups()[::-1]
+        return action.rstrip(","), re.split(r" nor ", objects, flags=re.I)
     prefix = re.fullmatch(r"(?:after|once) (.+?) " + gone + r",? (.+)", text, re.I)
     suffix = re.fullmatch(r"(.+?) (?:after|once) (.+?) " + gone, text, re.I)
     if prefix:

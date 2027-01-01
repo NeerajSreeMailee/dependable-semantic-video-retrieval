@@ -1,6 +1,6 @@
 # Does the same evidence survive a change of framing?
 
-Two rankings agreed on the video for all 20 assessment prompts. Only one pair selected exactly the same moment. On visual review, both selected moments supported the request in 19 cases. The remaining pair agreed on the wrong event.
+Two rankings agreed on the video for all 20 assessment prompts. Only one pair selected exactly the same moment. On visual review, both selected moments supported the request in 19 cases. For the remaining pair only the full-frame ranking found the requested event.
 
 ## Comparison on the same saved index
 
@@ -8,11 +8,12 @@ Two rankings agreed on the video for all 20 assessment prompts. Only one pair se
 |---|---:|---:|---:|---:|
 | Literal CLIP cosine | 4/5 | 12/15 | 16/20 | 0/4 |
 | [First checkpoint](https://github.com/NeerajSreeMailee/dependable-semantic-video-retrieval/tree/460ce021315c5a5a467e709dae64b0e24bedab90) | 5/5 | 12/15 | 17/20 | 1/4 |
-| Revised temporal parser | 5/5 | 14/15 | 19/20 | 3/4 |
+| [Earlier parser](https://github.com/NeerajSreeMailee/dependable-semantic-video-retrieval/tree/730267ab5c6c398807c71ae7823155ea1e92c8a5) | 5/5 | 14/15 | 19/20 | 3/4 |
+| Current parser | 5/5 | 15/15 | 20/20 | 4/4 |
 
-Counts are judgments of visible evidence by the coding agent. These are five correlated query families on two familiar clips. The 15 additional prompts were authored during development. The gain over the first checkpoint comes entirely from two supported phrasings of one event. No model training, independent annotation or official grading was involved.
+Counts are judgments of visible evidence by the coding agent. These are five correlated query families on two familiar clips. The 15 additional prompts were authored during development. The gain over the first checkpoint comes entirely from three supported phrasings of one event. No model training, independent annotation or official grading was involved.
 
-The parser recognizes leading and trailing departure clauses with “after” or “once”. Q05a and Q05b now select the walker at 54.5 s instead of the bus at 19.5 s. Q05c uses “when neither ... nor ... remains” and still selects the bus. The rule assumes object peaks precede departure and cannot infer motion direction. Repeated appearances and objects absent throughout a clip can break it.
+The parser recognizes leading and trailing departure clauses with “after” or “once”. Q05a and Q05b now select the walker at 54.5 s instead of the bus at 19.5 s. After inspecting the Q05c miss, we added a general rule for paired exclusions such as “when neither ... nor ... remains”. This is an in-sample fix. The wording and review criteria were unchanged. The rule assumes object peaks precede departure and cannot infer motion direction. Repeated appearances and objects absent throughout a clip can break it.
 
 ## Representation reliability
 
@@ -20,10 +21,10 @@ For each query compare whole-frame square resizing with an aspect-preserving cen
 
 | Revised search | Same clip | Exact time and clip | Median absolute shift | Both moments supported | Both missed |
 |---|---:|---:|---:|---:|---:|
-| Assessment and paraphrases | 20/20 | 1/20 | 3.00 s | 19/20 | 1/20 |
+| Assessment and paraphrases | 20/20 | 1/20 | 4.00 s | 19/20 | 0/20 |
 | Additional scenes | 6/6 | 0/6 | 2.62 s | 5/6 | 1/6 |
 
-Q01b moved 43.5 seconds within the same waiting room and remained useful. Q05c moved only 0.5 seconds and failed in both views. Its same-frame embedding cosine was 0.94234, identical to a successful bus query because they selected the same frame. Image similarity alone cannot certify that the text was satisfied. The framing change affects both geometry and context. This study cannot isolate their individual effects.
+Q01b moved 43.5 seconds within the same waiting room and remained useful. For Q05c, the pedestrian moves left across 47.5, 48.5 and 49.5 s. Full-frame search selected 48.5 s. The crop selected 36 s while the cyclist was still present, despite a same-frame cosine of 0.88136 at the full-frame winner. Image similarity alone cannot certify that the text was satisfied. The framing change affects both geometry and context. This study cannot isolate their individual effects.
 
 [Reviewed pairs](review.csv) are deduplicated across methods by question and both moments. Full and crop judgments refer to the returned moments in the original scene. The search code never reads these judgments. Review changed results before assigning new labels.
 
@@ -60,8 +61,8 @@ python main.py search --index mixed --queries transfer.json --out transfer/answe
 python summarize.py transfer
 ```
 
-Python 3.13.7 on macOS, fresh virtual environment, pinned direct dependencies, pip check passed and cached weights loaded offline. Six tests passed including the real-video integration test. The revised CLI reproduced all three published outputs byte for byte. On Apple MPS the integration build took 6.827 s for 240 samples and 11,140,216 bytes. Median warm ranking times were 11.07 ms and 10.93 ms over five queries in each process. Hardware, codecs and library versions may change timings and near-ties.
+Python 3.13.7 on macOS, fresh virtual environment, pinned direct dependencies, pip check passed and cached weights loaded offline. Seven tests passed including the real-video integration test. The revised CLI reproduced all three published outputs byte for byte. On Apple MPS the integration build took 6.505 s for 240 samples and 11,140,216 bytes. Median warm ranking times were 11.35 ms and 11.13 ms over five queries in each process. Hardware, codecs and library versions may change timings and near-ties.
 
 ## Agent verification log
 
-The instruction was to test whether retrieval survived rewording and framing changes. A draft parser stripped punctuation even from ordinary questions, changing Q04 from 3.5 to 7 seconds. Restored literal text outside recognized clauses, added a regression test and reran the comparison. Kept both observed failures in the report.
+The instruction was to test whether retrieval survived rewording and framing changes. A draft parser stripped punctuation even from ordinary questions, changing Q04 from 3.5 to 7 seconds. Restored literal text outside recognized clauses, added a regression test and reran the comparison. The paired-exclusion test failed before the change and passed afterward. Only Q05c changed among the 20 rankings. The crop miss and transfer failure remain documented.

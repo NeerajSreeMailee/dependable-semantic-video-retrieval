@@ -6,7 +6,7 @@ Search a collection of silent MP4s with OpenCLIP. The [answers](answers.json) an
 
 ## Stage 1 reliability audit
 
-[Results, visual review criteria and reproduction commands](EVALUATION.md) cover 15 paraphrases, a literal CLIP baseline, the original checkpoint and two additional public clips. Both views selected the same clip in every case, including two shared errors across the two evaluations. Use the optional search flag `--baseline` to disable temporal parsing.
+[Results, visual review criteria and reproduction commands](EVALUATION.md) cover 15 paraphrases, a literal CLIP baseline, the original checkpoint and two additional public clips. The primary search passed visual review on 15/15 development paraphrases. The center crop passed 14/15. Both views missed the same white van on the separate transfer check. Use the optional search flag `--baseline` to disable temporal parsing.
 
 ## Reproduce
 

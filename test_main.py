@@ -23,6 +23,14 @@ class RetrievalTests(unittest.TestCase):
                      "Walk left once A and B are no longer visible."]:
             self.assertEqual(temporal_parts(text), ("Walk left", ["A", "B"]))
 
+    def test_neither_departure(self):
+        for text in ["Wait when neither a truck nor a taxi remains.",
+                     "Once neither a truck nor a taxi is visible, Wait.",
+                     "Wait after neither a truck nor a taxi remain in view."]:
+            self.assertEqual(temporal_parts(text), ("Wait", ["a truck", "a taxi"]))
+        literal = "Show neither a truck nor a taxi."
+        self.assertEqual(temporal_parts(literal), (literal, []))
+
     def test_unconstrained_baseline(self):
         text = "Wait after traffic is gone."
         self.assertEqual(score_query(text, [], lambda x: x, True), text)
