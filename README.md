@@ -4,6 +4,10 @@
 
 The frozen search missed the backpack on a bench and selected the locker hallway. Combining full scenes and local regions recovered the backpack. Action timing needed a second step. The [review](STAGE2.md) covers every selected moment, including uncertain details and the additional indexing cost.
 
+## Robustness beyond the supplied wording
+
+[Paired study and reproduction steps](ROBUSTNESS.md) document 17/26 supported paraphrases and 6/8 supported external probes. The original action-timing gains did not carry over to the new wording.
+
 ## Run locally
 
 Use Python 3.13 and a fresh environment. Set S1 and S2 to the two extracted folders. Keep the supplied files and generated indexes local. The pinned [OpenAI ViT-B/32 weights](https://huggingface.co/timm/vit_base_patch32_clip_224.openai/tree/a6f597a30f7b82c51704746581f9a4e41421e878) download on first use through [OpenCLIP](https://github.com/mlfoundations/open_clip).

@@ -22,3 +22,11 @@
 !/frozen_reliability.json
 !/STAGE2.md
 !/CREDIT_STAGE2.txt
+!/ROBUSTNESS.md
+!/audit_stage2.py
+!/report_stage2.py
+!/paired.csv
+!/external_results.csv
+!/external_probes.json
+!/paraphrases.txt
+!/judgments.csv

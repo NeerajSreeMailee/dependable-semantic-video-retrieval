@@ -15,3 +15,7 @@ Extended departure parsing to paired exclusions. Q05c now returns the pedestrian
 ## Stage 2 — Small objects and interactions
 
 Replayed locked Stage 1 on four clips before editing. Added eight local views, interaction reranking, a paired contact sheet, two regression tests and a 13-query evidence review. The Stage 1 snapshot remains at 74ff45bb7d9c05d847cb58922e1c09a34d22c08e.
+
+## Stage 2 robustness audit
+
+Added a four-way ranking comparison, new wording, external clips, view agreement and storage tests. Replayed all 47 rankings twice. The submitted Stage 1 code and published Stage 2 predictions remain in history.

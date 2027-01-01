@@ -1,0 +1,48 @@
+id,full,two,fusion,final,review
+Q01,0,0,1,1,Waiting room
+Q02,1,1,1,1,Bus
+Q03,1,1,1,1,Cyclist
+Q04,0,1,1,1,Pink bench
+Q05,1,1,1,1,Walker after departure
+Q06,0,1,1,1,Backpack
+Q07,1,1,1,1,Hydrant partly obscured
+Q08,1,1,1,1,Drink dispensers
+Q09,1,1,1,1,Snack packets
+Q10,1,1,1,1,Standing left of chairs
+Q11,0,0,0,1,Bend visible with some attributes unclear
+Q12,0,0,0,1,Reach visible with shirt shade less clear
+Q13,0,0,0,1,Rising
+Q01a,0,0,0,0,Hallway or gym
+Q01b,0,0,0,0,Gym
+Q02a,1,1,1,1,Bus
+Q02b,1,1,1,1,Bus
+Q03a,1,1,1,1,Cyclist
+Q03b,1,1,1,1,Cyclist near edge at 38 s
+Q04a,0,1,1,1,Full view chose gym
+Q04b,1,1,1,1,Pink bench
+Q05a,1,1,1,1,Walker
+Q05b,0,0,0,0,Bus still present
+Q06a,0,1,1,1,Full view chose gym
+Q06b,1,1,1,1,Bag visible at right
+Q07a,1,1,1,1,Hydrant behind car
+Q07b,1,1,1,1,Hydrant behind car
+Q08a,1,1,1,1,Dispensers
+Q08b,1,1,1,1,Dispensers
+Q09a,1,1,1,1,Orange packets visible
+Q09b,1,1,1,1,Orange packets visible
+Q10a,1,1,1,1,Standing left of chairs
+Q10b,1,0,0,0,Early selections mid-stride
+Q11a,0,0,0,0,Wrong room
+Q11b,0,0,0,0,Wrong room
+Q12a,0,0,1,1,Arm extended at 54 s and 45.5 s
+Q12b,0,0,0,0,No clear reach
+Q13a,0,0,0,0,No rise at 2 s
+Q13b,0,0,0,0,Already standing
+B1,0,0,0,0,Only two bottles
+B2,1,0,1,1,Require three for several
+C1,1,1,1,1,Students at desks
+C2,0,0,0,0,Conveyor backdrop
+F1,1,1,1,1,Red pepper
+F2,1,1,1,1,Broccoli
+S1,1,1,1,1,Dishes in aisle
+S2,1,1,1,1,Crockery shelves

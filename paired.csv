@@ -1,0 +1,40 @@
+id,full,two,fusion,final,agree,method,half_precision
+Q01,V4@17.5,V4@52,V1@37,V1@37,False,fusion,V1@37
+Q02,V2@19.5,V2@19.5,V2@18.5,V2@18.5,True,fusion,V2@18.5
+Q03,V2@35.5,V2@35.5,V2@35.5,V2@35.5,True,fusion,V2@35.5
+Q04,V3@10,V1@8.5,V1@23,V1@23,False,fusion,V1@23
+Q05,V2@54.5,V2@54.5,V2@54.5,V2@54.5,True,full,V2@54.5
+Q06,V4@52.5,V1@8.5,V1@27.5,V1@27.5,False,fusion,V1@27.5
+Q07,V2@25,V2@26,V2@24.5,V2@24.5,True,fusion,V2@24.5
+Q08,V3@5.5,V3@5.5,V3@5.5,V3@5.5,False,fusion,V3@5.5
+Q09,V4@1,V4@1,V4@1,V4@1,True,fusion,V4@1
+Q10,V3@10,V3@10,V3@10,V3@10,True,fusion,V3@10
+Q11,V1@33.5,V1@4,V1@4,V4@35,False,regional change,V4@35
+Q12,V3@39.5,V3@5.5,V3@5.5,V3@45.5,True,reach pose,V3@45.5
+Q13,V4@1,V4@58,V4@51,V4@10,True,regional change,V4@10
+Q01a,V4@33,V4@32,V3@10,V3@10,False,fusion,V3@10
+Q01b,V3@10,V3@10,V3@10,V3@10,False,fusion,V3@10
+Q02a,V2@19.5,V2@19.5,V2@20,V2@20,True,fusion,V2@20
+Q02b,V2@19.5,V2@19.5,V2@19.5,V2@19.5,True,fusion,V2@19.5
+Q03a,V2@35.5,V2@35.5,V2@35.5,V2@35.5,True,fusion,V2@35.5
+Q03b,V2@38,V2@35.5,V2@35.5,V2@35.5,True,fusion,V2@35.5
+Q04a,V3@10,V1@37.5,V1@28,V1@28,False,fusion,V1@28
+Q04b,V1@17,V1@8.5,V1@23,V1@23,True,fusion,V1@23
+Q05a,V2@48.5,V2@48.5,V2@48.5,V2@48.5,True,full,V2@48.5
+Q05b,V2@19.5,V2@19.5,V2@19.5,V2@19.5,True,fusion,V2@19.5
+Q06a,V3@10,V1@28,V1@27.5,V1@27.5,False,fusion,V1@27.5
+Q06b,V1@5,V1@56.5,V1@27.5,V1@27.5,True,fusion,V1@27.5
+Q07a,V2@11,V2@11,V2@24,V2@24,True,fusion,V2@24
+Q07b,V2@51,V2@51,V2@47.5,V2@47.5,True,fusion,V2@47.5
+Q08a,V3@9.5,V3@13.5,V3@13.5,V3@13.5,True,fusion,V3@13.5
+Q08b,V3@42,V3@42,V3@11.5,V3@11.5,True,fusion,V3@11.5
+Q09a,V4@52,V4@57,V4@11,V4@11,True,fusion,V4@11
+Q09b,V4@41.5,V4@18.5,V4@15.5,V4@15.5,True,fusion,V4@15.5
+Q10a,V3@10,V3@10,V3@10,V3@10,True,fusion,V3@10
+Q10b,V3@5.5,V3@0.5,V3@0,V3@0,True,fusion,V3@0
+Q11a,V1@43.5,V1@44,V1@4,V1@4,True,regional change,V1@4
+Q11b,V1@43.5,V1@10.5,V1@59.5,V1@59.5,True,fusion,V1@59.5
+Q12a,V3@9.5,V3@54.5,V3@54,V3@45.5,True,reach pose,V3@45.5
+Q12b,V3@54.5,V3@54.5,V3@57,V3@57,True,fusion,V3@57
+Q13a,V1@43.5,V4@52,V4@52,V4@2,False,regional change,V4@2
+Q13b,V4@1,V4@52,V4@40.5,V4@40.5,True,fusion,V4@40.5

@@ -1,0 +1,9 @@
+id,full,two,fusion,final,agree,method,half_precision
+B1,bottle-detection@9.01676,bottle-detection@8.51397,bottle-detection@8.51397,bottle-detection@8.51397,True,fusion,bottle-detection@8.51397
+B2,bottle-detection@5.53073,bottle-detection@8.51397,bottle-detection@1.00559,bottle-detection@1.00559,True,fusion,bottle-detection@1.00559
+C1,classroom@5.5,classroom@5.5,classroom@5.5,classroom@5.5,True,fusion,classroom@5.5
+C2,fruit-and-vegetable-detection@4.5045,fruit-and-vegetable-detection@0.5005,fruit-and-vegetable-detection@0.5005,fruit-and-vegetable-detection@0.5005,True,fusion,fruit-and-vegetable-detection@0.5005
+F1,fruit-and-vegetable-detection@7.5075,fruit-and-vegetable-detection@7.007,fruit-and-vegetable-detection@7.007,fruit-and-vegetable-detection@7.007,True,fusion,fruit-and-vegetable-detection@7.007
+F2,fruit-and-vegetable-detection@11.5115,fruit-and-vegetable-detection@10.5105,fruit-and-vegetable-detection@10.5105,fruit-and-vegetable-detection@10.5105,True,fusion,fruit-and-vegetable-detection@10.5105
+S1,store-aisle-detection@6.5065,store-aisle-detection@6.5065,store-aisle-detection@0.5005,store-aisle-detection@0.5005,True,fusion,store-aisle-detection@0.5005
+S2,store-aisle-detection@6.5065,store-aisle-detection@6.5065,store-aisle-detection@6.5065,store-aisle-detection@6.5065,True,fusion,store-aisle-detection@6.5065
