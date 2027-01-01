@@ -36,3 +36,21 @@ diff wording.csv wording_check/wording.csv
 ```
 
 The 39 results matched their separate development and reserved runs. Eleven automated tests passed, including a fresh index and two independent searches. The published answers used a warm median of 11.80 ms over 13 questions on Apple MPS. Q13 took 32.24 ms with two additional text encodings. The [earlier audit](ROBUSTNESS.md) stays available for comparison.
+
+## Follow-up on the two external misses
+
+The [original transfer run](external_results.csv) supported 6/8 requests. After inspecting the two misses, the [revised run](tuned_external.csv) supported 8/8 on those same prompts. This is a development result. An independent transfer estimate would require new footage and prompts.
+
+| Probe | Earlier selection | Revised selection | Visual check |
+|---|---|---|---|
+| B1 | Bottle clip 8.51 s | Bottle clip 1.01 s | Three separated blue-capped bottles now visible instead of two |
+| C2 | Produce conveyor 0.50 s | Classroom 6.50 s | Blank flip chart visible on the right by the windows |
+
+For explicit counts from two through six, the ranker adds the cosine for a short count-and-noun phrase and subtracts the corresponding phrase with one fewer item. This costs two text encodings. It can misread complex noun phrases or irregular plurals and does not count detected objects. For a recognized room beside an architectural term such as “office window”, 65% of the similarity comes from the room alone and 35% from the full request. This costs one extra encoding and may overemphasize the scene. These rules were chosen on the examples. Neither uses clip IDs or timestamps.
+
+The other six external selections were unchanged. All 13 supplied outputs and the 39 wording selections matched the prior revision. With the two indexes prepared as in the historical robustness study, replay from the current checkout using:
+
+```sh
+python audit_stage2.py --index index --extra scratch/extra --queries external_probes.json --output repeat_external.csv
+diff tuned_external.csv repeat_external.csv
+```

@@ -9,7 +9,7 @@ import unittest
 import cv2
 import numpy as np
 
-from main import select_moment, samples, score_query, temporal_parts
+from main import count_pair, select_moment, samples, score_query, temporal_parts
 
 
 class RetrievalTests(unittest.TestCase):
@@ -44,6 +44,22 @@ class RetrievalTests(unittest.TestCase):
             self.assertEqual(method, "posture transition")
             self.assertEqual(values.argmax(), 2)
             self.assertTrue(np.isneginf(values[-1]))
+
+    def test_numeric_contrast(self):
+        self.assertEqual(count_pair("Four yellow buses"), ("four buses", "three buses"))
+        self.assertEqual(count_pair("2 white vans"), ("two vans", "one van"))
+        self.assertIsNone(count_pair("Several cars"))
+
+    def test_room_context(self):
+        prompts = []
+        def rank(text):
+            prompts.append(text)
+            return np.zeros((1, 2))
+        score_query("A chair by the office window.", [], rank)
+        self.assertEqual(prompts[-1], "an office")
+        prompts.clear()
+        score_query("A mushroom near a door.", [], rank)
+        self.assertEqual(len(prompts), 1)
 
     def test_literal_text(self):
         for text in ["Find a chair!", "What is visible after sunset?", "A door."]:

@@ -23,3 +23,7 @@ Added a four-way ranking comparison, new wording, external clips, view agreement
 ## Stage 2 wording revision
 
 Added scene cues, alternative action wording and a standing-versus-seated transition test. Rechecked 26 development variants, 13 reserved variants and eight external prompts. See WORDING.md.
+
+## Stage 2 external probe follow-up
+
+Added small-count contrast and room context. Retained the initial 6/8 transfer result separately from the tuned 8/8 replay.

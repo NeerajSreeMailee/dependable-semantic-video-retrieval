@@ -6,7 +6,7 @@ The frozen search missed the backpack on a bench and selected the locker hallway
 
 ## Robustness beyond the supplied wording
 
-[Wording evaluation](WORDING.md) covers the improvement from 17/26 to 26/26 development paraphrases, 13 additional phrasings on the same footage, and the unchanged 6/8 on separate public videos. These are visual checks by the coding agent.
+[Wording evaluation](WORDING.md) covers the improvement from 17/26 to 26/26 development paraphrases, 13 additional phrasings on the same footage, and an original 6/8 on separate public videos. After tuning on both misses, the same eight probes reached 8/8. These are visual checks by the coding agent.
 
 ## Run locally
 

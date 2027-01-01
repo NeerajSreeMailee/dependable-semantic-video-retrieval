@@ -123,6 +123,18 @@ def temporal_parts(text):
     return action.rstrip(","), re.split(r" and ", objects, flags=re.I)
 
 
+def count_pair(text):
+    """Contrast an explicit small count with one fewer of the same noun."""
+    words = ["zero", "one", "two", "three", "four", "five", "six"]
+    match = re.search(r"\b(two|three|four|five|six|[2-6])\s+(?:[a-z-]+\s+){0,3}?([a-z-]+s)\b", text.lower())
+    if not match:
+        return None
+    count, noun = match.groups()
+    n = int(count) if count.isdigit() else words.index(count)
+    lower = noun.removesuffix("s") if n == 2 else noun
+    return f"{words[n]} {noun}", f"{words[n-1]} {lower}"
+
+
 def score_query(text, rows, rank, baseline=False):
     if baseline:
         return rank(text)
@@ -130,6 +142,14 @@ def score_query(text, rows, rank, baseline=False):
     raw = rank(action)
     if not objects:
         # Blend a short scene or pose cue with the complete description.
+        pair = count_pair(text)
+        if pair:
+            return raw + (rank(pair[0]) - rank(pair[1]))
+        room = re.search(r"\b(classroom|bedroom|bathroom|boardroom|showroom|storeroom|workroom|kitchen|office|library|warehouse)\s+(?:window|door|wall|corner|floor|ceiling)s?\b", text, re.I)
+        if room:
+            place = room[1].lower()
+            article = "an" if place[0] in "aeiou" else "a"
+            return .35*raw + .65*rank(f"{article} {place}")
         cue = None
         if re.search(r"\bwaiting (?:hall|room|area)\b|\bseating area\b.*\bwaiting\b", text, re.I):
             cue = "a waiting room with seats"
