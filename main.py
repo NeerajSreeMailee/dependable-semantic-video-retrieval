@@ -86,8 +86,49 @@ def save_json(path, data):
     path.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
 
 
+def temporal_parts(text):
+    """Return the requested action and objects that should have left the scene."""
+    gone = r"(?:(?:are|is) (?:gone|no longer visible)|(?:have |has )?(?:left|passed|disappeared)(?: the scene| the frame| by)?)"
+    original = text
+    text = " ".join(text.split()).rstrip(".!?")
+    prefix = re.fullmatch(r"(?:after|once) (.+?) " + gone + r",? (.+)", text, re.I)
+    suffix = re.fullmatch(r"(.+?) (?:after|once) (.+?) " + gone, text, re.I)
+    if prefix:
+        objects, action = prefix.groups()
+    elif suffix:
+        action, objects = suffix.groups()
+    else:
+        return original, []
+    return action.rstrip(","), re.split(r" and ", objects, flags=re.I)
+
+
+def score_query(text, rows, rank, baseline=False):
+    if baseline:
+        return rank(text)
+    action, objects = temporal_parts(text)
+    raw = rank(action)
+    if not objects:
+        return raw
+    scores = raw.copy()
+    groups = {}
+    for i, (clip, _) in enumerate(rows):
+        groups.setdefault(clip, []).append(i)
+    for obj in objects:
+        evidence = rank(obj)
+        for ids in groups.values():
+            for view in range(scores.shape[1]):
+                values = evidence[ids, view]
+                peak = int(values.argmax())
+                scores[ids[:peak+1], view] = -np.inf
+                scores[ids, view] += values[peak] - 0.5 * values
+    # A missing candidate in one view must not alter the other view's ranking.
+    empty = ~np.isfinite(scores).any(axis=0)
+    scores[:, empty] = raw[:, empty]
+    return scores
+
+
 @torch.inference_mode()
-def search(index, queries, out):
+def search(index, queries, out, baseline=False):
     meta = json.loads((index / "metadata.json").read_text())
     if meta["revision"] != REV:
         raise ValueError("Rebuild the index with the current weights")
@@ -108,22 +149,7 @@ def search(index, queries, out):
     draw = ImageDraw.Draw(sheet)
     for i, q in enumerate(questions):
         start = perf_counter()
-        parts = re.fullmatch(r"(.+?)\s+after\s+(.+?)\s+(?:are|is) gone[.!?]?", q["text"], re.I)
-        if parts:
-            scores = rank(parts[1])
-            for obj in re.split(r"\s+and\s+", parts[2], flags=re.I):
-                evidence = rank(obj)
-                for video in dict.fromkeys(row[0] for row in rows):
-                    ids = np.array([j for j, row in enumerate(rows) if row[0] == video])
-                    for view in range(2):
-                        values = evidence[ids, view]
-                        peak = int(values.argmax())
-                        scores[ids[:peak+1], view] = -np.inf
-                        scores[ids, view] += values[peak] - 0.5 * values
-            if not np.isfinite(scores).any(axis=0).all():
-                scores = rank(parts[1])
-        else:
-            scores = rank(q["text"])
+        scores = score_query(q["text"], rows, rank, baseline)
         winner, crop = scores.argmax(axis=0)
         timings.append(1000 * (perf_counter() - start))
         clip, ts = rows[winner]
@@ -147,6 +173,8 @@ if __name__ == "__main__":
     for func, names in [(index, ["videos", "out"]), (search, ["index", "queries", "out"])]:
         command = commands.add_parser(func.__name__)
         command.set_defaults(func=func)
+        if func is search:
+            command.add_argument("--baseline", action="store_true")
         for name in names:
             command.add_argument("--" + name, type=Path, required=True)
     args = vars(parser.parse_args())

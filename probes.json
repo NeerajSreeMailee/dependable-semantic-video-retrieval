@@ -1,0 +1,17 @@
+[
+  {"id":"Q01a","text":"Show rows of benches inside a waiting room."},
+  {"id":"Q01b","text":"Where is the indoor lobby with multiple rows of seats?"},
+  {"id":"Q01c","text":"A waiting hall furnished with several benches."},
+  {"id":"Q02a","text":"A big white bus drives past the parked cars in front."},
+  {"id":"Q02b","text":"Locate a white coach crossing the front of the car park."},
+  {"id":"Q02c","text":"Show the large white transit bus moving through the foreground of the lot."},
+  {"id":"Q03a","text":"A cyclist rides between cars in a parking lot."},
+  {"id":"Q03b","text":"Show a bike rider passing through parked vehicles."},
+  {"id":"Q03c","text":"Someone pedals a bicycle among stationary cars."},
+  {"id":"Q04a","text":"Someone sits on a reddish bench beside a window."},
+  {"id":"Q04b","text":"Find a seated person on the pink bench by the windows."},
+  {"id":"Q04c","text":"Show the window-side red or pink bench with somebody sitting on it."},
+  {"id":"Q05a","text":"After the bus and bicycle have left, show a pedestrian walking left across the foreground."},
+  {"id":"Q05b","text":"A person walks left across the foreground once the bus and bike are no longer visible."},
+  {"id":"Q05c","text":"Find a walker heading left in front when neither the bus nor the cyclist remains."}
+]

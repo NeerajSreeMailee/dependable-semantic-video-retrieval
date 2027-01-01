@@ -1,0 +1,71 @@
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+import cv2
+import numpy as np
+
+from main import samples, score_query, temporal_parts
+
+
+class RetrievalTests(unittest.TestCase):
+    def test_literal_text(self):
+        for text in ["Find a chair!", "What is visible after sunset?", "A door."]:
+            self.assertEqual(temporal_parts(text), (text, []))
+
+    def test_temporal_variants(self):
+        for text in ["Walk left after A and B are gone.",
+                     "Once A and B have left, Walk left!",
+                     "Walk left once A and B are no longer visible."]:
+            self.assertEqual(temporal_parts(text), ("Walk left", ["A", "B"]))
+
+    def test_unconstrained_baseline(self):
+        text = "Wait after traffic is gone."
+        self.assertEqual(score_query(text, [], lambda x: x, True), text)
+
+    def test_independent_views_and_clips(self):
+        rows = [("a", 0), ("a", 1), ("b", 0), ("b", 1)]
+        values = {"Wait": np.array([[.9,.9],[.1,.1],[.8,.8],[.6,.6]]),
+                  "traffic": np.array([[.7,.1],[.1,.7],[.8,.1],[.1,.8]])}
+        scores = score_query("Wait after traffic is gone.", rows, values.get)
+        self.assertEqual(scores.argmax(0).tolist(), [3, 0])
+        self.assertTrue(np.isneginf(scores[[0, 2], 0]).all())
+        np.testing.assert_array_equal(scores[:, 1], values["Wait"][:, 1])
+
+    def test_sampling(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            video = Path(tmp) / "new clip.mp4"
+            writer = cv2.VideoWriter(str(video), cv2.VideoWriter_fourcc(*"mp4v"), 10, (64,64))
+            self.assertTrue(writer.isOpened())
+            for _ in range(12):
+                writer.write(np.zeros((64,64,3), dtype=np.uint8))
+            writer.release()
+            np.testing.assert_allclose([t for t, _ in samples(video)], [0,.5,1])
+
+    @unittest.skipUnless(os.getenv("AI2SEE_DATA"), "set AI2SEE_DATA for real video integration")
+    def test_fresh_process(self):
+        data = Path(os.environ["AI2SEE_DATA"])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            idx = root / "saved index"
+            cli = [sys.executable, "main.py"]
+            subprocess.run(cli + ["index", "--videos", data/"videos", "--out", idx], check=True)
+            queries = data/"queries.json"
+            for run in ["first", "second"]:
+                out = root/run/"answers.json"
+                subprocess.run(cli + ["search", "--index", idx, "--queries", queries,
+                                       "--out", out], check=True)
+                answers = json.loads(out.read_text())
+                self.assertEqual([a["id"] for a in answers],
+                                 [q["id"] for q in json.loads(queries.read_text())])
+                rows = json.loads((idx/"metadata.json").read_text())["rows"]
+                for a in answers:
+                    self.assertEqual(set(a), {"id","video_id","time_s","score","status"})
+                    self.assertIn([a["video_id"], a["time_s"]], rows)
+                    self.assertTrue(np.isfinite(a["score"]))
+            for name in ["answers.json", "contact.jpg", "reliability.json"]:
+                self.assertEqual((root/"first"/name).read_bytes(), (root/"second"/name).read_bytes())
