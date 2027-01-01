@@ -1,49 +1,43 @@
-# Find the moment · AI2SEE Stage 1
+# Search for details · AI2SEE Stage 2
 
-Search a collection of silent MP4s with OpenCLIP. The [answers](answers.json) and [framing comparison](reliability.json) correspond to the supplied five questions in input order.
+[Before and after](comparison.jpg) · [All 13 answers](answers.json) · [Results and limitations](STAGE2.md) · [Representation audit](reliability.json)
 
-![One selected frame per question](contact.jpg)
+The frozen search missed the backpack on a bench and selected the locker hallway. Combining full scenes and local regions recovered the backpack. Action timing needed a second step. The [review](STAGE2.md) covers every selected moment, including uncertain details and the additional indexing cost.
 
-## Stage 1 reliability audit
+## Run locally
 
-[Results, visual review criteria and reproduction commands](EVALUATION.md) cover 15 paraphrases, a literal CLIP baseline, the original checkpoint and two additional public clips. The primary search passed visual review on 15/15 development paraphrases. The center crop passed 14/15. Both views missed the same white van on the separate transfer check. Use the optional search flag `--baseline` to disable temporal parsing.
-
-## Reproduce
-
-Use Python 3.13 (tested on macOS with 3.13.7). Supply the assessment's videos directory and queries.json locally, or substitute their paths below. Use a fresh output directory for each index. The first run needs access to Hugging Face for weights. No footage is sent to the model provider.
+Use Python 3.13 and a fresh environment. Set S1 and S2 to the two extracted folders. Keep the supplied files and generated indexes local. The pinned [OpenAI ViT-B/32 weights](https://huggingface.co/timm/vit_base_patch32_clip_224.openai/tree/a6f597a30f7b82c51704746581f9a4e41421e878) download on first use through [OpenCLIP](https://github.com/mlfoundations/open_clip).
 
 ```sh
 python3.13 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+python -m pip check
+S1=/path/to/AI2SEE_Stage_1
+S2=/path/to/AI2SEE_Stage_2
+mkdir videos
+cp "$S1"/videos/*.mp4 "$S2"/videos/*.mp4 videos/
+python -c 'import json,sys; print(json.dumps([q for f in sys.argv[1:] for q in json.load(open(f))]))' "$S1/queries.json" "$S2/queries.json" > queries.json
 python main.py index --videos videos --out index
 python main.py search --index index --queries queries.json --out answers.json
+AI2SEE_DATA=. python -m unittest -v
 ```
 
-Use unique filename stems as clip IDs. Search needs only the saved index, model and JSON array of id/text objects. It writes contact.jpg and reliability.json alongside the answer file. Keep those filenames free. The index contains thumbnails and belongs outside version control.
+The index samples the first presentation timestamp at or after each half-second boundary. This limits encoding cost but may skip brief events. Use unique MP4 stems and a fresh index directory. Search runs without the source videos. It writes contact.jpg and reliability.json beside the answers. FOUND returns the highest-ranked candidate even if the evidence is absent. See [scoring and costs](STAGE2.md).
 
-## Ranking and timing
+## Replay the frozen comparison
 
-OpenCV reads presentation times in milliseconds from the supplied clips. Take the first frame at or after each half-second boundary. This limits image encoding cost while sampling short actions more often than once per second. Faster events can fall between samples. Each sampled frame produces a thumbnail and two unit vectors from [OpenCLIP](https://github.com/mlfoundations/open_clip) ViT-B-32-quickgelu, using [OpenAI weights from timm](https://huggingface.co/timm/vit_base_patch32_clip_224.openai/tree/a6f597a30f7b82c51704746581f9a4e41421e878), open_clip_model.safetensors. Inference runs locally.
+Use a checkout with full history. The optional --baseline switch is literal CLIP and differs from the submitted Stage 1 pipeline. These commands replay the actual submitted code on the expanded collection.
 
-The main view resizes the whole thumbnail to 224 × 224 to retain peripheral objects at the cost of distortion. Ordinary queries maximize text/image cosine over all frames. For “X after A and B are gone”, score each clip independently. Require the frame to follow each named object's strongest match in that clip. Add each object's peak cosine minus half its current cosine to the cosine for X, then maximize globally. This rewards earlier evidence and discounts objects still visible. Each view independently falls back to X alone if it has no eligible frame. Scores are ranking values, incomparable across query types. FOUND always returns the best candidate even for absent events.
+```sh
+git show 74ff45bb7d9c05d847cb58922e1c09a34d22c08e:main.py > frozen.py
+python frozen.py index --videos videos --out frozen_index
+python frozen.py search --index frozen_index --queries queries.json --out before/answers.json
+python compare.py before . comparison.jpg
+```
 
-## What changed after inspection
-
-The raw Q05 text selected V2 at 19.5 s, exactly the Q02 bus frame. A plausible cause is that object words dominate temporal language. Splitting the clause and penalizing current objects alone after their peaks selected the indoor V1 at 43.5 s. Rewarding prior peak evidence as well selected V2 at 54.5 s. At 53.5, 54.5 and 55.5 s the pedestrian moves progressively left. This rule was developed on the example. Test it on unseen clips with repeated appearances and paraphrased questions. A last peak can exclude valid earlier events, and the rule cannot verify direction or handle arbitrary temporal language.
-
-Q01 shows the waiting room, Q02 the bus and Q03 the cyclist. Q04 appears to show someone at the end of the pink bench near the windows. Precise seat contact is harder to judge at this scale.
-
-## Representation reliability
-
-Repeat ranking with the model's aspect-preserving center crop. All five clip IDs agreed, but only Q03 retained its exact timestamp. Absolute shifts were 3, 1, 0, 5 and 5.5 seconds in order. The view_cosine field compares embeddings of the same winning frame under both transforms. Q05 had 0.899 similarity yet moved 5.5 seconds. Check neighboring frames before trusting temporal precision. This probe changes both geometry and visible area and cannot isolate either cause. Agreement measures stability, not accuracy. No official labels or held-out scores were available.
-
-## Original checkpoint measurements and agent log
-
-Apple MPS, cached weights, 120 samples per clip, 240 total, 480 image embeddings. Fresh rebuild took 6.415 s including model loading after imports. Index size was 11,140,216 bytes including thumbnails. After one warm-up, tokenization through ranking took 10.91, 10.98, 10.58, 10.48 and 31.38 ms respectively (median 10.91 ms). This single pass excludes startup and output writing.
-
-The coding agent was asked to persist the index and check retrieval reliability. A second index build followed by a separate search reproduced answers, contact sheet and reliability JSON byte for byte on the same machine. Retain the full-frame ranking and publish crop results as an audit because the crop changed four timestamps. Other devices may differ. The installed environment was used for testing.
+[Stage 1 snapshot and its original experiments](https://github.com/NeerajSreeMailee/dependable-semantic-video-retrieval/tree/74ff45bb7d9c05d847cb58922e1c09a34d22c08e) remain reproducible at the submitted commit. EVALUATION.md and the paraphrase scripts describe that historical run.
 
 ## Attribution
 
-[MEVA credit and source information](CREDIT.txt) · Kitware Inc. and IARPA, CC BY 4.0. AI2SEE prepared the excerpts. This project extracted, resized and labeled selected frames for the contact sheet. No endorsement implied.
+MEVA, Kitware Inc. and IARPA, CC BY 4.0. AI2SEE prepared the excerpts. Selected frames were resized, labeled and paired for review. No endorsement implied. See [V1 and V2 credits](CREDIT.txt) and [V3 and V4 credits](CREDIT_STAGE2.txt).

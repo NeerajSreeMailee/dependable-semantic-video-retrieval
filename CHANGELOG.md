@@ -11,3 +11,7 @@ Preserved initial commit 460ce021315c5a5a467e709dae64b0e24bedab90. Added departu
 ## Stage 1 revision — Paired exclusions
 
 Extended departure parsing to paired exclusions. Q05c now returns the pedestrian at 48.5 s. The earlier 14/15 result remains in history and the crop still misses Q05c. Seven tests passed.
+
+## Stage 2 — Small objects and interactions
+
+Replayed locked Stage 1 on four clips before editing. Added eight local views, interaction reranking, a paired contact sheet, two regression tests and a 13-query evidence review. The Stage 1 snapshot remains at 74ff45bb7d9c05d847cb58922e1c09a34d22c08e.

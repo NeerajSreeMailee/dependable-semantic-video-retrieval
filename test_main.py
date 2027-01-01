@@ -9,10 +9,24 @@ import unittest
 import cv2
 import numpy as np
 
-from main import samples, score_query, temporal_parts
+from main import select_moment, samples, score_query, temporal_parts
 
 
 class RetrievalTests(unittest.TestCase):
+    def test_small_object_overrides_distractor(self):
+        scores = np.array([[.21, .15, .13, .12], [.18, .22, .14, .29]])
+        rows = [("hall", 0), ("room", 0)]
+        self.assertEqual(scores[:, 0].argmax(), 0)
+        fused, _ = select_moment("striped luggage", rows, None, scores, None)
+        self.assertEqual(fused.argmax(), 1)
+
+    def test_pose_stays_in_localized_clip_and_region(self):
+        scores = np.array([[.2, .1, .4, .1], [.1, .2, .3, .1], [.1, .1, .1, .1]])
+        pose = np.array([[.1, .1, .2, .8], [.2, .2, .3, .1], [.1, .1, .9, .1]])
+        rows = [("room", 0), ("room", 1), ("hall", 0)]
+        ranked, _ = select_moment("someone reaching for a cup", rows, None, scores, lambda _: pose)
+        self.assertEqual(ranked.argmax(), 1)
+
     def test_literal_text(self):
         for text in ["Find a chair!", "What is visible after sunset?", "A door."]:
             self.assertEqual(temporal_parts(text), (text, []))

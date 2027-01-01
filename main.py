@@ -47,6 +47,15 @@ def samples(path):
         cap.release()
 
 
+def regions(im):
+    """Overlapping squares in row-major order, including all four edges."""
+    w, h = im.size
+    side = round(min(w, h) * .62)
+    for y in np.linspace(0, h-side, 2).round().astype(int):
+        for x in np.linspace(0, w-side, 4).round().astype(int):
+            yield im.crop((x, y, x+side, y+side))
+
+
 @torch.inference_mode()
 def index(videos, out):
     start = perf_counter()
@@ -65,18 +74,20 @@ def index(videos, out):
         counts[path.stem] = 0
         for ts, im in samples(path):
             counts[path.stem] += 1
+            tiles = list(regions(im))
             im.thumbnail((480, 320))
             im.save(out / f"{len(rows)}.jpg", quality=90)
             rows.append((path.stem, ts))
             pending.extend([transform(im.resize((224, 224), Image.Resampling.BICUBIC)),
                             transform(im)])
-            if len(pending) >= 32:
+            pending.extend(transform(tile) for tile in tiles)
+            if len(pending) >= 30:
                 flush()
     if not rows:
         raise ValueError("No MP4 frames found")
     if pending:
         flush()
-    np.save(out / "features.npy", np.concatenate(batches).reshape(len(rows), 2, -1))
+    np.save(out / "features.npy", np.concatenate(batches).reshape(len(rows), 10, -1))
     (out / "metadata.json").write_text(json.dumps(dict(rows=rows, revision=REV)))
     print(DEVICE, counts, "seconds", perf_counter()-start,
           "bytes", sum(p.stat().st_size for p in out.iterdir()))
@@ -134,6 +145,31 @@ def score_query(text, rows, rank, baseline=False):
     return scores
 
 
+def select_moment(text, rows, features, scores, rank, baseline=False):
+    """Keep temporal masks intact and separate localization from action timing."""
+    if baseline or scores.shape[1] == 2 or temporal_parts(text)[1]:
+        return scores[:, 0], "full"
+    local = scores[:, 2:]
+    frame, tile = np.unravel_index(local.argmax(), local.shape)
+    tile += 2
+    reach = re.search(r"\breach(?:es|ing)?\b", text, re.I)
+    action = re.search(r"\b(?:bend(?:s|ing)?|lean(?:s|ing)?|(?:get(?:s|ting)?|stand(?:s|ing)?) up|ris(?:e|es|ing))\b", text, re.I)
+    if not (reach or action):
+        return .35*scores[:, 0] + .25*scores[:, 1] + .40*local.max(1), "fusion"
+
+    # First locate the strongest interaction region in the whole collection.
+    ids = np.array([i for i, row in enumerate(rows) if row[0] == rows[frame][0]])
+    result = np.full(len(rows), -np.inf)
+    if reach:
+        pose = rank("a person leaning over and reaching for an object")
+        result[ids] = pose[ids, tile]
+        return result, "reach pose"
+    vectors = features[ids, tile]
+    change = 1 - vectors @ vectors.mean(0)
+    result[ids] = scores[ids, tile] + .35*change
+    return result, "regional change"
+
+
 @torch.inference_mode()
 def search(index, queries, out, baseline=False):
     meta = json.loads((index / "metadata.json").read_text())
@@ -157,14 +193,21 @@ def search(index, queries, out, baseline=False):
     for i, q in enumerate(questions):
         start = perf_counter()
         scores = score_query(q["text"], rows, rank, baseline)
-        winner, crop = scores.argmax(axis=0)
+        ranking, method = select_moment(q["text"], rows, features, scores, rank, baseline)
+        winner = int(ranking.argmax())
+        full, crop = scores[:, :2].argmax(axis=0)
+        region = int(scores[:, 2:].max(1).argmax()) if scores.shape[1] > 2 else None
         timings.append(1000 * (perf_counter() - start))
         clip, ts = rows[winner]
         answers.append(dict(id=q["id"], status="FOUND", video_id=clip,
-                            time_s=ts, score=round(float(scores[winner, 0]), 6)))
+                            time_s=ts, score=round(float(ranking[winner]), 6)))
         audit.append(dict(id=q["id"], crop_video=rows[crop][0], crop_time_s=rows[crop][1],
                           same_clip=clip == rows[crop][0],
                           view_cosine=round(float(features[winner, 0] @ features[winner, 1]), 5)))
+        if region is not None:
+            audit[-1].update(method=method, full=rows[full], regional=rows[region],
+                             regional_tile=int(scores[region, 2:].argmax()),
+                             views_agree=bool(rows[full][0] == rows[crop][0] == rows[region][0]))
         with Image.open(index / f"{winner}.jpg") as im:
             sheet.paste(im, ((480-im.width)//2, i*350+30+(320-im.height)//2))
         draw.text((10, i*350+5), f"{q['id']}    {clip}    {ts:.3f} s", font_size=18)
